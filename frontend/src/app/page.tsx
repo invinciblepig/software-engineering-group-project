@@ -6,6 +6,8 @@ export default function Home() {
   return (
     <div className={styles.page}>
       <main className={styles.main}>
+        // for now I just have my new page linked to a directory called donationCenterLogin 
+        // with another page.tsx 
         <Link href="/donationCenterLogin">
         Donation Center Login
         </Link>
