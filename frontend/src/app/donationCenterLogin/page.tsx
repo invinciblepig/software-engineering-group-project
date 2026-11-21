@@ -2,6 +2,7 @@
 import Image from "next/image";
 // import styles from "./page.module.css";
 import React from 'react'
+import Link from 'next/link';
 export default function donationCenterLogin() {
   const [redraw, setRedraw] = React.useState(0)
 
@@ -15,8 +16,9 @@ export default function donationCenterLogin() {
 
   const response = (name: String) => {
     let payload = { "DCUsername" : name }
-
-    return fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/login",
+    
+    // https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/logindc
+    return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/logindc",
       {
         method: "POST",
         body: JSON.stringify(payload)
@@ -25,6 +27,9 @@ export default function donationCenterLogin() {
 
   return (
     <main>
+      <Link href="/" className="button">
+        Back To Main
+      </Link>
       <h1>
           Donation Center Login
       </h1>
@@ -36,9 +41,9 @@ export default function donationCenterLogin() {
         )}>Login</button>
       </div>
 
-      <div>
-        <button className="button" >Register New Donation Center</button>
-      </div>
+      <Link href="/registerDonationCenter" className="button">
+        Register New Donation Center
+      </Link>
 
       <div>
         <h1 id="response">No response</h1>

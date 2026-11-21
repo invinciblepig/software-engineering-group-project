@@ -1,0 +1,9 @@
+{
+  "name": "loginDonationCenter",
+  "version": "1.0.0",
+  "description": "Lambda function to verify if a username is in the donation center database",
+  "main": "logindc.mjs",
+  "dependencies": {
+    "mysql2": "^3.15.1"
+  }
+} 
