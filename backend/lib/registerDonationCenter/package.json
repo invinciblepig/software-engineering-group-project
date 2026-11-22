@@ -1,0 +1,9 @@
+{
+  "name": "registerDonationCenter",
+  "version": "1.0.0",
+  "description": "Lambda function to add a new donation center to the database",
+  "main": "registerdc.mjs",
+  "dependencies": {
+    "mysql2": "^3.15.1"
+  }
+} 

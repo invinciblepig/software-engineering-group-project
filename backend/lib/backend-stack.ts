@@ -49,9 +49,10 @@ export class BackendStack extends cdk.Stack {
       },
     })
 
-    // Create a resource (e.g., '/calc')
+    // Create a resource (e.g., '/donation')
     const donationResource = api_endpoint.root.addResource('donation')
     const loginDCResource = donationResource.addResource('logindc')
+    const registerdcResource = donationResource.addResource('registerdc')
 
     // https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/aws-apigateway/README.md
     const integration_parameters = { 
@@ -140,7 +141,7 @@ export class BackendStack extends cdk.Stack {
       ]
     }
 
-    // Add a POST method to the '/calc/add' resource
+    // Add a POST method to the '/donation/logindc' resource
     const loginDonationCenter_fn = new lambdaNodejs.NodejsFunction(this, 'LoginDonationCenter', {
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'logindc.handler',
@@ -158,6 +159,25 @@ export class BackendStack extends cdk.Stack {
     })
 
     loginDCResource.addMethod('POST', new apigw.LambdaIntegration(loginDonationCenter_fn, integration_parameters), response_parameters)
+
+    // Add a POST method to the '/donation/registerdc' resource
+    const registerDonationCenter_fn = new lambdaNodejs.NodejsFunction(this, 'RegisterDonationCenter', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'registerdc.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, 'registerDonationCenter')),
+      vpc: vpc,                                                             // Reference the VPC defined above
+      environment: {
+          // Define your environment variables here
+          RDS_USER: process.env.RDS_USER!,
+          RDS_PASSWORD: process.env.RDS_PASSWORD!,
+          RDS_DATABASE: process.env.RDS_DATABASE!,
+          RDS_HOST: process.env.RDS_HOST!
+        },
+      securityGroups: [securityGroup],                                      // Associate the security group
+      timeout: Duration.seconds(3),                                         // Example timeout, adjust as needed
+    })
+
+    registerdcResource.addMethod('POST', new apigw.LambdaIntegration(registerDonationCenter_fn, integration_parameters), response_parameters)
   }
 }
 

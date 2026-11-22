@@ -6,8 +6,25 @@ import Link from 'next/link';
 export default function donationCenterLogin() {
   const [redraw, setRedraw] = React.useState(0)
 
-  const registerDonationCenter = (name: String, address: String) => {
+  const registerDonationCenter = async (name: String, address: String) => {
+    let val = await response(name, address, 1000.00, -10.234)
+    let result = await val.json()
+    document.getElementById("response")!.textContent = result.body
+
+    // setRedraw(redraw+1) 
+  }
+
+  const response = (name: String, address: String, long: Number, lat: Number) => {
+    let payload = { "username": name,
+                    "address": address,
+                    "long": long,
+                    "lat": lat}
     
+    return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/registerdc",
+      {
+        method: "POST",
+        body: JSON.stringify(payload)
+      }).then((response) => response)
   }
 
   const verifyValidRegister = (name: String, address: String) => {
@@ -36,6 +53,10 @@ export default function donationCenterLogin() {
           (document.getElementById("usernameText") as HTMLInputElement).value,
           (document.getElementById("addressText") as HTMLInputElement).value
         )}>Register</button>
+      </div>
+
+      <div>
+        <h1 id="response">No response</h1>
       </div>
 
     </main>

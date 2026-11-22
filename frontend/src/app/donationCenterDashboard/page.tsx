@@ -32,6 +32,17 @@ export default function donationCenterDashboard() {
           (document.getElementById("dcidInput") as HTMLInputElement).valueAsNumber
         )}>Remove Donation Center</button>
         <p id="response">test</p>
+
+      <Link href="/donationCenterLogin" className="button">
+        Go to Login
+      </Link>
+
+      <div>
+      <p>Logged in as:</p>  
+      <p> Insert User here</p>
+      </div>
+  
+
       </main>
     </div>
   );

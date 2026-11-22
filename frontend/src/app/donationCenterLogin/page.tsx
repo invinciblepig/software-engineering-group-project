@@ -17,7 +17,6 @@ export default function donationCenterLogin() {
   const response = (name: String) => {
     let payload = { "DCUsername" : name }
     
-    // https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/logindc
     return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/logindc",
       {
         method: "POST",
@@ -48,6 +47,10 @@ export default function donationCenterLogin() {
       <div>
         <h1 id="response">No response</h1>
       </div>
+
+      <Link href="/donationCenterDashboard" className="button">
+        Go to Donation Center Dashboard
+      </Link>
     </main>
   );
 }
