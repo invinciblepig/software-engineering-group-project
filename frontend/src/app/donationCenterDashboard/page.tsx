@@ -16,7 +16,7 @@ export default function donationCenterDashboard() {
   const response = async (id:number) => {
     let payload = { "DCID" : id, "token" : "testashdgkfjahsdul"}
 
-    return fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/removeDonationCenter",
+    return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/removedc",
       {
         method: "POST",
         body: JSON.stringify(payload)
