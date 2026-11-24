@@ -54,6 +54,7 @@ export class BackendStack extends cdk.Stack {
     const loginDCResource = donationResource.addResource('logindc')
     const registerdcResource = donationResource.addResource('registerdc')
     const removeDCResource = donationResource.addResource('removedc')
+    const listDCResource = donationResource.addResource('listdc')
 
     // https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/aws-apigateway/README.md
     const integration_parameters = { 
@@ -198,6 +199,25 @@ export class BackendStack extends cdk.Stack {
     })
 
     removeDCResource.addMethod('POST', new apigw.LambdaIntegration(removeDonationCenter_fn, integration_parameters), response_parameters)
+
+    // Add a POST method to the '/donation/listdc' resource
+    const listDonationCenters_fn = new lambdaNodejs.NodejsFunction(this, 'ListDonationCenters', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'listdc.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, 'listDonationCenters')),
+      vpc: vpc,                                                             // Reference the VPC defined above
+      environment: {
+          // Define your environment variables here
+          RDS_USER: process.env.RDS_USER!,
+          RDS_PASSWORD: process.env.RDS_PASSWORD!,
+          RDS_DATABASE: process.env.RDS_DATABASE!,
+          RDS_HOST: process.env.RDS_HOST!
+        },
+      securityGroups: [securityGroup],                                      // Associate the security group
+      timeout: Duration.seconds(3),                                         // Example timeout, adjust as needed
+    })
+
+    listDCResource.addMethod('POST', new apigw.LambdaIntegration(listDonationCenters_fn, integration_parameters), response_parameters)
   }
 }
 
