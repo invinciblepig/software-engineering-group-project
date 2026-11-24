@@ -20,10 +20,20 @@ export default function donationCenterDashboard() {
     } else if (paginate == 1) {
       model.current_page++
     }
+    document.getElementById("page")!.textContent = "Page " + model.current_page
+
     let val = await response(model.current_page * model.page_length + 1, model.current_page * model.page_length + model.page_length)
     //let val = await response(1, 3)
     let result = await val.json()
-    document.getElementById("response")!.textContent = JSON.stringify(result)
+    model.donation_centers = ""
+    try {
+      for (const c of result.body.DonationCenters) {
+        model.donation_centers += "\n" + c.username + "\nunique dcID: " + c.dcID + "\n" + c.address + "\nlat: " + c.longitude + " long: " + c.latitude + "\n"
+      }
+      document.getElementById("response")!.textContent = model.donation_centers
+    } catch (error) {
+      document.getElementById("response")!.textContent = JSON.stringify(result) //model.donation_centers
+    }
   }
 
   const response = async (start:number, end:number) => {
@@ -37,15 +47,17 @@ export default function donationCenterDashboard() {
   }
 
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
+    <div>
+      <main>
         <h1>Donor Dashboard</h1>
-        <input type="number" id="startInput" placeholder="start"></input>
-        <input type="number" id="endInput" placeholder="end"></input>
-        <button className="paginateDown" onClick={() => listDonationCenters(-1)}>last page</button>
-        <button className="button" onClick={() => listDonationCenters(0)}>List Donation Centers</button>
+        <p>Donation Centers</p>
+        <button className="paginateDown" onClick={() => listDonationCenters(-1)}>last page</button>&nbsp;
+        <button id="page" className="button" onClick={() => listDonationCenters(0)}>Page 0</button>&nbsp;
         <button className="paginateUp" onClick={() => listDonationCenters(1)}>next page</button>
-        <p id="response">test</p>
+        <pre id="response">test</pre>
+        {/* {JSON.parse(JSON.stringify(model.donation_centers)).map(dc =>
+          <p key={dc.username}>Center: {dc.username}</p>
+        )} */}
       </main>
     </div>
   );
