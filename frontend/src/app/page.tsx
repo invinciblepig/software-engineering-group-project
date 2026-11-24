@@ -13,6 +13,10 @@ export default function Home() {
         <Link href="/donationCenterDashboard">
         Donation Center Dashboard (test)
         </Link>
+
+        <Link href="/organizationDashboard">
+        Organization Dashboard
+        </Link>
       </main>
     </div>
   );
