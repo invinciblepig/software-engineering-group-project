@@ -17,7 +17,7 @@ export default function donationCenterDashboard() {
     //document.getElementById("response")!.textContent = "???"
     if (paginate == -1 && model.current_page != 0) {
       model.current_page--
-    } else if (paginate == 1) {
+    } else if (paginate == 1 && model.donation_centers.length > 0) {
       model.current_page++
     }
     document.getElementById("page")!.textContent = "Page " + model.current_page
