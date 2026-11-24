@@ -1,0 +1,9 @@
+{
+  "name": "checkToken",
+  "version": "1.0.0",
+  "description": "checks your token",
+  "main": "checkToken.mjs",
+  "dependencies": {
+    "mysql2": "^3.15.1"
+  }
+} 

@@ -1,15 +1,20 @@
 'use client'
 import Image from "next/image";
-// import styles from "./page.module.css";
+import styles from "../page.module.css";
 import React from 'react'
 import Link from 'next/link';
-export default function donationCenterLogin() {
+export default async function donationCenterLogin() {
   const [redraw, setRedraw] = React.useState(0)
+
+  interface Payload {
+    token: string;
+  }
 
   const loginDonationCenter = async (name: String) => {
     let val = await response(name)
     let result = await val.json()
     document.getElementById("response")!.textContent = result.body
+    const payload = JSON.parse(result.body) as Payload;
 
     // setRedraw(redraw+1) 
   }
