@@ -3,6 +3,8 @@ import Image from "next/image";
 // import styles from "./page.module.css";
 import React from 'react'
 import Link from 'next/link';
+// import {signUp} from './lib/cognito.ts';
+
 export default function donationCenterLogin() {
   const [redraw, setRedraw] = React.useState(0)
 
@@ -27,9 +29,18 @@ export default function donationCenterLogin() {
       }).then((response) => response)
   }
 
-  const verifyValidRegister = (name: String, address: String) => {
+  // const verifyValidRegister = (name: String, address: String) => {
 
-  }
+  // }
+
+  // const registerThroughCognito = async (name: String) => {
+  //   try {
+  //     await signUp(email, password, name)
+  //     return { success: true, message: 'Check your email for a verification code' }
+  //   } catch (error: any) {
+  //     return { error: error.message || 'Registration failed' };
+  //   }
+  // }
 
   return (
     <main>
