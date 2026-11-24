@@ -16,7 +16,6 @@ export default function LoginPage() {
     const [password, setPassword] = useState("");
 
     async function handleLogin() {
-        await signOut();
         try {
             const result = await signIn({
             username: username,

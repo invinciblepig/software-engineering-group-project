@@ -49,7 +49,11 @@ export default function organizationDashboard() {
     }
     let cats = categories()
     return (
+    
     <div className={styles.page}>
+        <Link href="/changePassword" className="button">
+                Change Password
+            </Link>
       <main className={styles.main}>
         <h1>Organization  Dashboard</h1>
         <b>Category Name: </b><input id="catName" type="text" />
