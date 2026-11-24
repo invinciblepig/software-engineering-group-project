@@ -16,7 +16,7 @@ export default function donationCenterDashboard() {
   const response = async (start:number, end:number) => {
     let payload = {"startEntry": start, "endEntry": end}
 
-    return fetch("",
+    return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/listdc",
       {
         method: "POST",
         body: JSON.stringify(payload)
