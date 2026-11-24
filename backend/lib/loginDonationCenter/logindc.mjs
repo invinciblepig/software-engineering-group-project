@@ -8,27 +8,57 @@ const pool = mysql.createPool({
       database: process.env.RDS_DATABASE
   })
 
-export const handler = async (event) => {
-  let result
-  let code
+  let expireMins = 30
 
   let CheckValidUsername = (name) => {
     return new Promise((resolve, reject) => {
       pool.query("SELECT username FROM donationCenters WHERE username=?", [name], (error, rows) => {
         if (error) { return reject(error.sqlMessage) }
         if ((rows) && (rows.length == 1)) {
-          return resolve(rows[0].value)
+          return resolve(rows[0])
         } else {
           return reject("unable to find username '" + name + "'")
         }
       })
     })
   }
+  
+
+  let createNewToken = async (dcID) => {
+    const token = Math.random().toString(36).substring(2, 10)
+
+      const now = new Date();
+      const futureDate = new Date(now.getTime());
+
+      futureDate.setUTCMinutes(futureDate.getUTCMinutes() + expireMins);
+
+      await pool.promise().query(
+        `INSERT INTO tokens (dcID, token, expiration)
+         VALUES (?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+         token = VALUES(token),
+         expiration = VALUES(expiration)`,
+        [dcID, token, futureDate]
+      )
+    } 
+    
+export const handler = async (event) => {
+  let result
+  let code
 
   try {
-    await CheckValidUsername(event.DCUsername)
     let username = event.DCUsername
-    result = "login '" + username + "' success"
+    await CheckValidUsername(username)
+    const [donationCenters] = await pool.promise().query(
+      "SELECT * FROM donationCenters WHERE username=?", [username])
+
+    let id = donationCenters[0].dcID
+
+    const [tokens] = await pool.promise().query(
+      "SELECT * FROM tokens WHERE dcID=?", [id])
+    await createNewToken(id)
+
+    result = {"token": tokens[0].token} 
     code = 200
   } catch (error) {
     result = "SQL error:" + error
