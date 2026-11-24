@@ -6,8 +6,8 @@ import Link from 'next/link';
 export default function donationCenterLogin() {
   const [redraw, setRedraw] = React.useState(0)
 
-  const registerDonationCenter = async (name: String, address: String) => {
-    let val = await response(name, address, 1000.00, -10.234)
+  const registerDonationCenter = async (name: String, address: String, latitude: number, longitude: number) => {
+    let val = await response(name, address, longitude, latitude)
     let result = await val.json()
     document.getElementById("response")!.textContent = result.body
 
@@ -49,9 +49,18 @@ export default function donationCenterLogin() {
       </div>
 
       <div>
+        <input type="text" id="latitudeText" placeholder="Enter Latitude"></input>
+      </div>
+
+      <div>
+        <input type="text" id="longitudeText" placeholder="Enter Longitude"></input>
+      </div>
+      <div>
         <button className="button" onClick={() => registerDonationCenter(
           (document.getElementById("usernameText") as HTMLInputElement).value,
-          (document.getElementById("addressText") as HTMLInputElement).value
+          (document.getElementById("addressText") as HTMLInputElement).value,
+          parseInt((document.getElementById("latitudeText") as HTMLInputElement).value, 10),
+          parseInt((document.getElementById("longitudeText") as HTMLInputElement).value, 10)
         )}>Register</button>
       </div>
 

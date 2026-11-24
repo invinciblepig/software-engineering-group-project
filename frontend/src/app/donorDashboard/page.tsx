@@ -55,9 +55,6 @@ export default function donationCenterDashboard() {
         <button id="page" className="button" onClick={() => listDonationCenters(0)}>Page 0</button>&nbsp;
         <button className="paginateUp" onClick={() => listDonationCenters(1)}>next page</button>
         <pre id="response">test</pre>
-        {/* {JSON.parse(JSON.stringify(model.donation_centers)).map(dc =>
-          <p key={dc.username}>Center: {dc.username}</p>
-        )} */}
       </main>
     </div>
   );

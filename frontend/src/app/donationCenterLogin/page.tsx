@@ -3,7 +3,7 @@ import Image from "next/image";
 import styles from "../page.module.css";
 import React from 'react'
 import Link from 'next/link';
-export default async function donationCenterLogin() {
+export default function donationCenterLogin() {
   const [redraw, setRedraw] = React.useState(0)
 
   interface Payload {
@@ -31,9 +31,21 @@ export default async function donationCenterLogin() {
 
   return (
     <main>
-      <Link href="/" className="button">
+      <div>
+      <Link href="/" className="button" style={{padding: "14px"}}>
         Back To Main
+      </Link> 
+
+      <Link href="/registerDonationCenter" className="button" style={{padding: "14px"}}>
+        Register New Donation Center
       </Link>
+
+      
+      <Link href="/donationCenterDashboard" className="button" style={{padding: "14px"}}>
+        Go to Donation Center Dashboard
+      </Link>
+      </div>
+
       <h1>
           Donation Center Login
       </h1>
@@ -45,17 +57,9 @@ export default async function donationCenterLogin() {
         )}>Login</button>
       </div>
 
-      <Link href="/registerDonationCenter" className="button">
-        Register New Donation Center
-      </Link>
-
       <div>
         <h1 id="response">No response</h1>
       </div>
-
-      <Link href="/donationCenterDashboard" className="button">
-        Go to Donation Center Dashboard
-      </Link>
     </main>
   );
 }
