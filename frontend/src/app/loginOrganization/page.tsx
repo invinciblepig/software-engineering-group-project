@@ -1,0 +1,78 @@
+"use client";
+
+import "../lib/amplify";
+import Image from "next/image";
+// import styles from "./page.module.css";
+import Link from "next/link";
+import { useState } from "react";
+import { signIn } from "aws-amplify/auth";
+import { fetchAuthSession } from "aws-amplify/auth";
+import { signOut } from "aws-amplify/auth";
+
+export default function LoginPage() {
+
+    const [error, setError] = useState("");
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+
+    async function handleLogin() {
+        await signOut();
+        try {
+            const result = await signIn({
+            username: username,
+            password: password
+            });
+
+            if (result.isSignedIn) {
+                console.log("signed in");
+
+                const session = await fetchAuthSession();
+                const idToken = session.tokens?.idToken?.toString();
+                const accessToken = session.tokens?.accessToken?.toString();
+            }
+        } catch (error) {
+            console.error("Login failed:", error);
+            setError("Invalid username or password.");
+        }
+    }
+
+    return (
+        <main>
+            <Link href="/" className="button">
+                Back To Main
+            </Link>
+        <h1>
+            Organization Login
+        </h1>
+
+        <input
+            type="text"
+            placeholder="Username"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            className="w-full border p-3 mb-4 rounded"
+        />
+
+        
+
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          className="w-full border p-3 mb-4 rounded"
+        />
+
+        {error && (
+          <p className="text-red-500 mb-4">{error}</p>
+        )}
+
+        <button
+          onClick={handleLogin}
+          className="w-full bg-blue-600 text-white p-3 rounded"
+        >
+          Sign In
+        </button>
+    </main>
+  );
+}
