@@ -13,7 +13,11 @@ export default function donationCenterLogin() {
   const loginDonationCenter = async (name: String) => {
     let val = await response(name)
     let result = await val.json()
-    document.getElementById("response")!.textContent = "Login Success! " + JSON.stringify(result.body)
+    if (result.statusCode == 200) {
+      document.getElementById("response")!.textContent = "Login Success! " + JSON.stringify(result.body)
+    } else {
+      document.getElementById("response")!.textContent = "Login Failed... " + JSON.stringify(result.body)
+    }
     // const payload = JSON.parse(result.body) as Payload;
   }
 
