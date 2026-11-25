@@ -43,7 +43,6 @@ export default function organizationDashboard() {
             document.getElementById("categories")!.textContent = result.body
         } catch (error) {
             console.log(error)
-            console.log("BITCH YOU FAILED")
         }
         
     }
@@ -51,12 +50,17 @@ export default function organizationDashboard() {
     return (
     
     <div className={styles.page}>
+
+        <Link href="/" className="button">
+            Back To Main
+        </Link>
         <Link href="/changePassword" className="button">
                 Change Password
             </Link>
       <main className={styles.main}>
         <h1>Organization  Dashboard</h1>
         <b>Category Name: </b><input id="catName" type="text" />
+        <p> List of Categories: </p>
         <p id="categories"></p>
         <button className="button" id = "addCatButton" onClick={() => addCategory()}>Add Category</button>
       </main>

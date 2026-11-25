@@ -76,7 +76,7 @@ export default function donationCenterLogin() {
       </div>
 
       <div>
-        <h1 id="response">No response</h1>
+        <h1 id="response">Enter info above to make an account</h1>
       </div>
 
     </main>

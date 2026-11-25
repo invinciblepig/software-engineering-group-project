@@ -13,7 +13,7 @@ export default function donationCenterLogin() {
   const loginDonationCenter = async (name: String) => {
     let val = await response(name)
     let result = await val.json()
-    document.getElementById("response")!.textContent = result.body
+    document.getElementById("response")!.textContent = "Login Success! " + JSON.stringify(result.body)
     // const payload = JSON.parse(result.body) as Payload;
   }
 
@@ -56,7 +56,7 @@ export default function donationCenterLogin() {
       </div>
 
       <div>
-        <h1 id="response">No response</h1>
+        <h1 id="response">Type Username to login</h1>
       </div>
     </main>
   );
