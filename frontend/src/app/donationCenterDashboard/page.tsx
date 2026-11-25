@@ -10,7 +10,11 @@ export default function donationCenterDashboard() {
   const removeDonationCenter = async (id: number, username: string) => {
     let val = await response(id)
     let result = await val.json()
-    document.getElementById("response")!.textContent = "Successfully removed donation center #" + id + ": "  + username
+    if (id == undefined) {
+      document.getElementById("response")!.textContent = "Donation center \"" + username + "\" does not exist"
+    } else {
+      document.getElementById("response")!.textContent = "Successfully removed donation center #" + id + ": "  + username
+    }
   }
 
   const response = async (id:number) => {
