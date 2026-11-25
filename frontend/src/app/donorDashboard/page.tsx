@@ -49,12 +49,15 @@ export default function donationCenterDashboard() {
   return (
     <div>
       <main>
+        <Link href="/" className="button" style={{padding: "14px"}}>
+          Back To Main
+        </Link>
         <h1>Donor Dashboard</h1>
         <p>Donation Centers</p>
         <button className="paginateDown" onClick={() => listDonationCenters(-1)}>last page</button>&nbsp;
         <button id="page" className="button" onClick={() => listDonationCenters(0)}>Page 0</button>&nbsp;
         <button className="paginateUp" onClick={() => listDonationCenters(1)}>next page</button>
-        <pre id="response">test</pre>
+        <pre id="response">list will show here</pre>
       </main>
     </div>
   );

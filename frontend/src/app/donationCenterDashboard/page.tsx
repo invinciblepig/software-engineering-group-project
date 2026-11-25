@@ -41,24 +41,26 @@ export default function donationCenterDashboard() {
   }
 
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
+    <div>
+      <main>
+        <Link href="/" className="button" style={{padding: "14px"}}>
+          Back To Main
+        </Link>
+        <Link href="/donationCenterLogin" className="button">
+          Go to Login
+        </Link>
         <h1>Donation Center Dashboard</h1>
         <input type="text" id="usernameInput" placeholder="enter Username"></input>
         <button className="button" onClick={async () => removeDonationCenter(
           (await loginDonationCenter((document.getElementById("usernameInput") as HTMLInputElement).value)),
           (document.getElementById("usernameInput") as HTMLInputElement).value
         )}>Remove Donation Center</button>
-        <p id="response">test</p>
+        <p id="response">removed donation center will show here</p>
 
-      <Link href="/donationCenterLogin" className="button">
-        Go to Login
-      </Link>
-
-      <div>
+      {/* <div>
       <p>Logged in as:</p>  
-      <p> Insert User here</p>
-      </div>
+      <p>Insert User here</p>
+      </div> */}
   
 
       </main>
