@@ -62,16 +62,16 @@ export default function LoginPage() {
           className="w-full border p-3 mb-4 rounded"
         />
 
-        {error && (
-          <p className="text-red-500 mb-4">{error}</p>
-        )}
-
         <button
           onClick={handleLogin}
           className="w-full bg-blue-600 text-white p-3 rounded"
         >
           Sign In
         </button>
+
+        {error && (
+          <p className="text-red-500 mb-4">{error}</p>
+        )}
     </main>
   );
 }

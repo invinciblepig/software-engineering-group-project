@@ -8,7 +8,7 @@ export default function organizationDashboard() {
     const [redraw, setRedraw] = React.useState(0);
     const [cat, setCats] = React.useState([])
 
-    const addCategory = () => {
+    const addCategory = async () => {
         const categoryName = document.getElementById("catName") as HTMLInputElement
         if (categoryName.value != "") {
             let payload = {"name": categoryName.value}
@@ -17,12 +17,12 @@ export default function organizationDashboard() {
                     method: "POST",
                     body: JSON.stringify(payload),
                 }).then((response) => response)
-            categories()
+            await categories()
             setRedraw(redraw + 1)  
         }
     }
 
-    const removeCategory = () => {
+    const removeCategory = async () => {
         const categoryName = document.getElementById("catName") as HTMLInputElement
         if (categoryName.value != "") {
             let payload = {"name": categoryName.value}
@@ -31,7 +31,7 @@ export default function organizationDashboard() {
                     method: "POST",
                     body: JSON.stringify(payload),
                 }).then((response) => response)
-            categories()
+            await categories()
             setRedraw(redraw + 1)  
         }
     }
