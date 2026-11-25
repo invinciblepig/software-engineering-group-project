@@ -10,18 +10,17 @@ export default function Home() {
         <Link href="/donationCenterLogin">
         Donation Center Login
         </Link>
-        <Link href="/loginOrganization">
-        Organization Login
-        </Link>
         <Link href="/donationCenterDashboard">
         Donation Center Dashboard
         </Link>
-        <Link href="/donorDashboard">
-        Donor Dashboard
+        <Link href="/loginOrganization">
+        Organization Login
         </Link>
-
         <Link href="/organizationDashboard">
         Organization Dashboard
+        </Link>
+        <Link href="/donorDashboard">
+        Donor Dashboard
         </Link>
       </main>
     </div>

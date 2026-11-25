@@ -6,17 +6,15 @@ import Link from 'next/link';
 export default function donationCenterLogin() {
   const [redraw, setRedraw] = React.useState(0)
 
-  interface Payload {
-    token: string;
-  }
+  // interface Payload {
+  //   token: string;
+  // }
 
   const loginDonationCenter = async (name: String) => {
     let val = await response(name)
     let result = await val.json()
     document.getElementById("response")!.textContent = result.body
-    const payload = JSON.parse(result.body) as Payload;
-
-    // setRedraw(redraw+1) 
+    // const payload = JSON.parse(result.body) as Payload;
   }
 
   const response = (name: String) => {

@@ -58,7 +58,9 @@ export const handler = async (event) => {
       "SELECT * FROM tokens WHERE dcID=?", [id])
     await createNewToken(id)
 
-    result = {"token": tokens[0].token} 
+    result = {"token": tokens[0].token,
+              "dcID": donationCenters[0].dcID
+    } 
     code = 200
   } catch (error) {
     result = "SQL error:" + error
@@ -67,7 +69,7 @@ export const handler = async (event) => {
 
   const response = {
     statusCode: code,
-    body: JSON.stringify(result),
+    body: result,
   };
   
   return response

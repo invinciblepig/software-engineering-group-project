@@ -57,6 +57,11 @@ export class BackendStack extends cdk.Stack {
     const removeDCResource = donationResource.addResource('removedc')
     const listDCResource = donationResource.addResource('listdc')
 
+    const addCategoryResource = donationResource.addResource('addcat')
+    const removeCategoryResource = donationResource.addResource('removecat')
+    const changePasswordResource = donationResource.addResource('changePassword')
+    const showOrganizationDashboardResource = donationResource.addResource('organizationDashboard')
+
     // https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/aws-apigateway/README.md
     const integration_parameters = { 
        proxy: false,
@@ -238,6 +243,82 @@ export class BackendStack extends cdk.Stack {
     })
 
     listDCResource.addMethod('POST', new apigw.LambdaIntegration(listDonationCenters_fn, integration_parameters), response_parameters)
+
+    // Add a POST method to the '/donation/addcat' resource
+    const addCategory_fn = new lambdaNodejs.NodejsFunction(this, 'AddCategory', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'addcat.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, 'addCategory')),
+      vpc: vpc,                                                             // Reference the VPC defined above
+      environment: {
+          // Define your environment variables here
+          RDS_USER: process.env.RDS_USER!,
+          RDS_PASSWORD: process.env.RDS_PASSWORD!,
+          RDS_DATABASE: process.env.RDS_DATABASE!,
+          RDS_HOST: process.env.RDS_HOST!
+        },
+      securityGroups: [securityGroup],                                      // Associate the security group
+      timeout: Duration.seconds(3),                                         // Example timeout, adjust as needed
+    })
+
+    addCategoryResource.addMethod('POST', new apigw.LambdaIntegration(addCategory_fn, integration_parameters), response_parameters)
+  
+    // Add a POST method to the '/donation/removecat' resource
+    const removeCategory_fn = new lambdaNodejs.NodejsFunction(this, 'RemoveCategory', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'removecat.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, 'removeCategory')),
+      vpc: vpc,                                                             // Reference the VPC defined above
+      environment: {
+          // Define your environment variables here
+          RDS_USER: process.env.RDS_USER!,
+          RDS_PASSWORD: process.env.RDS_PASSWORD!,
+          RDS_DATABASE: process.env.RDS_DATABASE!,
+          RDS_HOST: process.env.RDS_HOST!
+        },
+      securityGroups: [securityGroup],                                      // Associate the security group
+      timeout: Duration.seconds(3),                                         // Example timeout, adjust as needed
+    })
+
+    removeCategoryResource.addMethod('POST', new apigw.LambdaIntegration(removeCategory_fn, integration_parameters), response_parameters)
+
+    // Add a POST method to the '/donation/changePassword' resource
+    const changePassword_fn = new lambdaNodejs.NodejsFunction(this, 'ChangePassword', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'changePassword.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, 'changePassword')),
+      vpc: vpc,                                                             // Reference the VPC defined above
+      environment: {
+          // Define your environment variables here
+          RDS_USER: process.env.RDS_USER!,
+          RDS_PASSWORD: process.env.RDS_PASSWORD!,
+          RDS_DATABASE: process.env.RDS_DATABASE!,
+          RDS_HOST: process.env.RDS_HOST!
+        },
+      securityGroups: [securityGroup],                                      // Associate the security group
+      timeout: Duration.seconds(3),                                         // Example timeout, adjust as needed
+    })
+
+    changePasswordResource.addMethod('POST', new apigw.LambdaIntegration(changePassword_fn, integration_parameters), response_parameters)
+
+    // Add a POST method to the '/donation/organizationDashboard' resource
+    const showOrganizationDashboard_fn = new lambdaNodejs.NodejsFunction(this, 'ShowOrganizationDashboard', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'organizationDashboard.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, 'showOrganizationDashboard')),
+      vpc: vpc,                                                             // Reference the VPC defined above
+      environment: {
+          // Define your environment variables here
+          RDS_USER: process.env.RDS_USER!,
+          RDS_PASSWORD: process.env.RDS_PASSWORD!,
+          RDS_DATABASE: process.env.RDS_DATABASE!,
+          RDS_HOST: process.env.RDS_HOST!
+        },
+      securityGroups: [securityGroup],                                      // Associate the security group
+      timeout: Duration.seconds(3),                                         // Example timeout, adjust as needed
+    })
+
+    showOrganizationDashboardResource.addMethod('POST', new apigw.LambdaIntegration(showOrganizationDashboard_fn, integration_parameters), response_parameters)
   }
 }
 

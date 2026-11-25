@@ -7,10 +7,10 @@ import React from 'react'
 export default function donationCenterDashboard() {
   const [redraw, setRedraw] = React.useState(0)
 
-  const removeDonationCenter = async (id:number) => {
+  const removeDonationCenter = async (id: number, username: string) => {
     let val = await response(id)
     let result = await val.json()
-    document.getElementById("response")!.textContent = "Successfully removed donation center #" + id + ": " + result.body.donationCenter.username//JSON.stringify(result.body)
+    document.getElementById("response")!.textContent = "Successfully removed donation center #" + id + ": "  + username
   }
 
   const response = async (id:number) => {
@@ -23,13 +23,31 @@ export default function donationCenterDashboard() {
       }).then((response) => response)
   }
 
+  const loginDonationCenter = async (name: String) => {
+    let val = await loginResponse(name)
+    let result = await val.json()
+    console.log(result.body.dcID)
+    return result.body.dcID
+  }
+
+  const loginResponse = (name: String) => {
+    let payload = { "DCUsername" : name }
+    
+    return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/logindc",
+      {
+        method: "POST",
+        body: JSON.stringify(payload)
+      }).then((response) => response)
+  }
+
   return (
     <div className={styles.page}>
       <main className={styles.main}>
         <h1>Donation Center Dashboard</h1>
-        <input type="number" id="dcidInput" placeholder="enter ID"></input>
-        <button className="button" onClick={() => removeDonationCenter(
-          (document.getElementById("dcidInput") as HTMLInputElement).valueAsNumber
+        <input type="text" id="usernameInput" placeholder="enter Username"></input>
+        <button className="button" onClick={async () => removeDonationCenter(
+          (await loginDonationCenter((document.getElementById("usernameInput") as HTMLInputElement).value)),
+          (document.getElementById("usernameInput") as HTMLInputElement).value
         )}>Remove Donation Center</button>
         <p id="response">test</p>
 
