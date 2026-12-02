@@ -3,7 +3,14 @@ import Image from "next/image";
 import styles from "../page.module.css";
 import Link from "next/link";
 import React from 'react'
-import { Model } from './model'
+import { useEffect } from "react";
+import { Model, DonationCenter } from './model'
+
+import { MapContainer, TileLayer, Marker, Popup, useMapEvents, useMap, useMapEvent } from 'react-leaflet';
+import "leaflet/dist/leaflet.css";
+
+import { GeoSearchControl, MapBoxProvider, OpenStreetMapProvider } from 'leaflet-geosearch';
+import 'leaflet-geosearch/assets/css/leaflet.css';
 
 export default function donationCenterDashboard() {
   const [model, setModel] = React.useState(new Model())
@@ -22,21 +29,26 @@ export default function donationCenterDashboard() {
     }
     document.getElementById("page")!.textContent = "Page " + model.current_page
 
-    let val = await response(model.current_page * model.page_length + 1, model.current_page * model.page_length + model.page_length)
+    let val = await listResponse(model.current_page * model.page_length + 1, model.current_page * model.page_length + model.page_length)
     //let val = await response(1, 3)
     let result = await val.json()
     model.donation_centers = ""
     try {
       for (const c of result.body.DonationCenters) {
-        model.donation_centers += "\n" + c.username + "\nunique dcID: " + c.dcID + "\n" + c.address + "\nlat: " + c.longitude + " long: " + c.latitude + "\n"
+        model.donation_centers += "\n" + c.username + "\nunique dcID: " + c.dcID + "\n" + c.address + "\nlat: " + c.latitude + " long: " + c.longitude + "\n"
+        if (!model.donation_center_markers.some((dc: DonationCenter) => dc.dcid == c.dcID)) {
+          model.donation_center_markers.push(new DonationCenter(c.dcID, c.username, c.address, c.latitude, c.longitude))
+        }
       }
       document.getElementById("response")!.textContent = model.donation_centers
     } catch (error) {
       document.getElementById("response")!.textContent = JSON.stringify(result) //model.donation_centers
     }
+
+    setRedraw(redraw + 1)
   }
 
-  const response = async (start:number, end:number) => {
+  const listResponse = async (start:number, end:number) => {
     let payload = {"startEntry": start, "endEntry": end}
 
     return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/listdc",
@@ -46,6 +58,60 @@ export default function donationCenterDashboard() {
       }).then((response) => response)
   }
 
+  // const mapDonationCenters = async () => {
+
+  //   setRedraw(redraw+1)
+  // }
+
+  // const mapResponse = async (start:number, end:number) => {
+  //   let payload = {"startEntry": start, "endEntry": end}
+
+  //   return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/listdc",
+  //     {
+  //       method: "POST",
+  //       body: JSON.stringify(payload)
+  //     }).then((response) => response)
+  // }
+
+  const queryMap = async (q:string) => {
+    const provider = new OpenStreetMapProvider();
+    const results = await provider.search({ query: q });
+    document.getElementById("mapQueryResults")!.textContent = JSON.stringify(results)
+
+    // document.getElementById("map")!.setAttribute("center","[0,0]")
+    // const map = useMap()
+    // map.setView([0,0],5)
+    
+    model.donation_center_markers = []
+    
+    model.first_result_lat = results[0].y
+    model.first_result_long = results[0].x
+
+    for (const c of results) {
+      model.donation_center_markers.push(new DonationCenter(0, "", c.label, c.y, c.x))
+    }
+
+    setRedraw(redraw+1)
+  }
+
+  function MapComponent() {
+    return (
+      <MapContainer id="map" center={[model.first_result_lat, model.first_result_long]} zoom={10} style={{ height: '500px', width: '100%', resize: 'both', overflow: 'hidden' }}>
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        {model.donation_center_markers.map(c => (
+          <Marker key={c.name} position={[c.lat, c.long]}>
+            <Popup>
+              {c.name} <br /> {c.addr}
+            </Popup>
+          </Marker>
+        ))}
+      </MapContainer>
+    )
+  }
+
   return (
     <div>
       <main>
@@ -53,11 +119,27 @@ export default function donationCenterDashboard() {
           Back To Main
         </Link>
         <h1>Donor Dashboard</h1>
+
+        <div>
+          <MapComponent />
+        </div>
+
+        <input type="text" id="mapQueryInput"></input>
+        <button className="queryMap" onClick={() => queryMap((document.getElementById("mapQueryInput") as HTMLInputElement).value)}>query map</button>
+        <p id="mapQueryResults">map query results go here</p>
+
+        {
+          // model.donation_center_markers.map(c => 
+          //     <li key={c.name}>{c.name}, {c.lat}, {c.long}</li>
+          //   )
+        }
         <p>Donation Centers</p>
         <button className="paginateDown" onClick={() => listDonationCenters(-1)}>last page</button>&nbsp;
         <button id="page" className="button" onClick={() => listDonationCenters(0)}>Page 0</button>&nbsp;
         <button className="paginateUp" onClick={() => listDonationCenters(1)}>next page</button>
         <pre id="response">list will show here</pre>
+
+
       </main>
     </div>
   );
