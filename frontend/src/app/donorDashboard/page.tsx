@@ -36,16 +36,16 @@ export default function donationCenterDashboard() {
     try {
       for (const c of result.body.DonationCenters) {
         model.donation_centers += "\n" + c.username + "\nunique dcID: " + c.dcID + "\n" + c.address + "\nlat: " + c.latitude + " long: " + c.longitude + "\n"
-        if (!model.donation_center_markers.some((dc: DonationCenter) => dc.dcid == c.dcID)) {
-          model.donation_center_markers.push(new DonationCenter(c.dcID, c.username, c.address, c.latitude, c.longitude))
-        }
+        // if (!model.donation_center_markers.some((dc: DonationCenter) => dc.dcid == c.dcID)) {
+        //   model.donation_center_markers.push(new DonationCenter(c.dcID, c.username, c.address, c.latitude, c.longitude))
+        // }
       }
       document.getElementById("response")!.textContent = model.donation_centers
     } catch (error) {
       document.getElementById("response")!.textContent = JSON.stringify(result) //model.donation_centers
     }
 
-    setRedraw(redraw + 1)
+    // setRedraw(redraw + 1)
   }
 
   const listResponse = async (start:number, end:number) => {
@@ -58,45 +58,42 @@ export default function donationCenterDashboard() {
       }).then((response) => response)
   }
 
-  // const mapDonationCenters = async () => {
-
-  //   setRedraw(redraw+1)
-  // }
-
-  // const mapResponse = async (start:number, end:number) => {
-  //   let payload = {"startEntry": start, "endEntry": end}
-
-  //   return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/listdc",
-  //     {
-  //       method: "POST",
-  //       body: JSON.stringify(payload)
-  //     }).then((response) => response)
-  // }
-
   const queryMap = async (q:string) => {
     const provider = new OpenStreetMapProvider();
-    const results = await provider.search({ query: q });
-    document.getElementById("mapQueryResults")!.textContent = JSON.stringify(results)
+    const center = await provider.search({ query: q });
+    let val = await mapResponse(center[0].y, center[0].x, model.search_radius)
+    let result = await val.json()
+    document.getElementById("mapQueryResults")!.textContent = JSON.stringify(result.body.DonationCenters)
 
     // document.getElementById("map")!.setAttribute("center","[0,0]")
     // const map = useMap()
     // map.setView([0,0],5)
-    
-    model.donation_center_markers = []
-    
-    model.first_result_lat = results[0].y
-    model.first_result_long = results[0].x
 
-    for (const c of results) {
-      model.donation_center_markers.push(new DonationCenter(0, "", c.label, c.y, c.x))
+    model.donation_center_markers = []
+
+    model.center_lat = center[0].y
+    model.center_long = center[0].x
+
+    for (const c of result.body.DonationCenters) {
+      model.donation_center_markers.push(new DonationCenter(c.dcID, c.username, c.address, c.latitude, c.longitude))
     }
 
     setRedraw(redraw+1)
   }
 
+  const mapResponse = async (lat:number, long:number, rad:number) => {
+    let payload = {"latitude": lat, "longitude": long, "radius": rad}
+
+    return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/mapdc",
+      {
+        method: "POST",
+        body: JSON.stringify(payload)
+      }).then((response) => response)
+  }
+
   function MapComponent() {
     return (
-      <MapContainer id="map" center={[model.first_result_lat, model.first_result_long]} zoom={10} style={{ height: '500px', width: '100%', resize: 'both', overflow: 'hidden' }}>
+      <MapContainer id="map" center={[model.center_lat, model.center_long]} zoom={10} style={{ height: '500px', width: '100%', resize: 'both', overflow: 'hidden' }}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
