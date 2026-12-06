@@ -3,10 +3,11 @@ import { JSONValue } from "next/dist/server/config-shared"
 // ENTITY object
 export class Model {
     page_length: number = 5
-    search_radius: number = 10
+    search_radius: number = 1
 
     current_page: number = 0
-    donation_centers: string = ""
+    //donation_centers: string = ""
+    donation_centers: DonationCenter[] = []
     donation_center_markers: DonationCenter[] = []
     center_lat: number = 0
     center_long: number = 0
