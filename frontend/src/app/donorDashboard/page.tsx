@@ -69,6 +69,7 @@ export default function donationCenterDashboard() {
 
     model.center_lat = center[0].y
     model.center_long = center[0].x
+    model.zoom = 10
 
     for (const c of result.body.DonationCenters) {
       model.donation_center_markers.push(new DonationCenter(c.dcID, c.username, c.address, c.latitude, c.longitude))
@@ -90,7 +91,7 @@ export default function donationCenterDashboard() {
   }
 
   const searchByWishlistItem = async (paginate: number) => {
-    let val = await searchWishlistResponse(model.current_page * model.page_length + 1, model.current_page * model.page_length + model.page_length)
+    let val = await searchWishlistResponse()
     let result = await val.json()
     model.donation_centers_wishlists = []
     try {
@@ -111,10 +112,10 @@ export default function donationCenterDashboard() {
     setRedraw(redraw + 1)
   }
 
-  const searchWishlistResponse = async (start:number, end:number) => {
-    let payload = {"startEntry": start, "endEntry": end}
+  const searchWishlistResponse = async () => {
+    let payload = {"wishlistItem": "test"}
 
-    return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/listdc",
+    return fetch("",
       {
         method: "POST",
         body: JSON.stringify(payload)
@@ -124,7 +125,7 @@ export default function donationCenterDashboard() {
   function MapComponent() {
     return (
       <div style={{justifyContent:"center",alignItems:"center",display:"flex"}}>
-        <MapContainer id="map" center={[model.center_lat, model.center_long]} zoom={10} style={{ height: '500px', width: '70%', overflow: 'hidden'}}>
+        <MapContainer id="map" center={[model.center_lat, model.center_long]} zoom={model.zoom} style={{ height: '500px', width: '70%', overflow: 'hidden'}}>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -199,13 +200,6 @@ export default function donationCenterDashboard() {
           <MapComponent />
         </div>
 
-        {/* <div style={{justifyContent:"center",alignItems:"center",display:"flex"}}>
-          <div style={{width:"70%",outline:"solid"}}>
-            <h2>Search on Map</h2>
-            <input type="text" id="mapQueryInput" placeholder="Search by address or ZIP"></input>
-            <button className="queryMap" onClick={() => queryMap((document.getElementById("mapQueryInput") as HTMLInputElement).value)}>query map</button>
-          </div>
-        </div> */}
         <p/>
         <br/>
         <div style={{justifyContent:"center",alignItems:"center",display:"flex"}}>

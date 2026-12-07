@@ -15,6 +15,7 @@ export class Model {
     donation_centers_wishlists: DonationCenter[] = []
     center_lat: number = 0
     center_long: number = 0
+    zoom: number = 1
 }
 
 export class DonationCenter {
