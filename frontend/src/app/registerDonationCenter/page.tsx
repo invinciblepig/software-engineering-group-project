@@ -44,7 +44,8 @@ export default function donationCenterLogin() {
 
   return (
     <main>
-      <Link href="/donationCenterLogin" className="button">
+      {/* goes to donation center dashboard to check if you are logged in and if not redirects to login page */}
+      <Link href="/donationCenterDashboard" className="button">
         Back To Login
       </Link>
 

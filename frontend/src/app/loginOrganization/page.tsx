@@ -8,24 +8,37 @@ import { useState } from "react";
 import { signIn } from "aws-amplify/auth";
 import { fetchAuthSession } from "aws-amplify/auth";
 import { signOut } from "aws-amplify/auth";
+import { useRouter } from 'next/navigation'
 
 export default function LoginPage() {
 
     const [error, setError] = useState("");
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const router = useRouter()
 
     async function handleLogin() {
         try {
+            await signOut()
             const result = await signIn({
             username: username,
-            password: password
+            password: password,
+            options: {
+                clientMetadata: {
+                    requestedGroup: "Organization"
+                }
+            }
             });
+            
 
             if (result.isSignedIn) {
-                console.log("signed in");
+                console.log("signed in")
+                console.log(result)
+                await router.push('/organizationDashboard')
 
-                const session = await fetchAuthSession();
+                const session = await fetchAuthSession()
+                console.log(session)
+
                 const idToken = session.tokens?.idToken?.toString();
                 const accessToken = session.tokens?.accessToken?.toString();
             }
