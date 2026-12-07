@@ -9,9 +9,6 @@ import { signIn } from "aws-amplify/auth";
 import { fetchAuthSession } from "aws-amplify/auth";
 import { signOut } from "aws-amplify/auth";
 
-const session = await fetchAuthSession();
-const idToken = session.tokens?.idToken?.toString();
-const accessToken = session.tokens?.accessToken?.toString();
 
 export default function LoginPage() {
 
@@ -19,14 +16,25 @@ export default function LoginPage() {
     const [newPassword, setNewPassword] = useState("");
 
     const changePassword = async () => {
+
+        const session = await fetchAuthSession();
+        const accessToken = session.tokens?.accessToken?.toString();
+        
+        if (!accessToken) {
+            throw new Error("No access token found. Please log in again.");
+        }
+
         let payload = { 
-            "currentPassword" : JSON.stringify(currentPassword),
-            "newPassword" : JSON.stringify(newPassword),
-            "authorization" : JSON.stringify(accessToken)}
+            "currentPassword" : currentPassword,
+            "newPassword" : newPassword, }
 
         return fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/changePassword",
         {
             method: "POST",
+            headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${accessToken}`
+                },
             body: JSON.stringify(payload)
         }).then((response) => response)
     }

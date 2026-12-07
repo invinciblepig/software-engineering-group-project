@@ -5,22 +5,24 @@ import Image from "next/image";
 // import styles from "./page.module.css";
 import Link from "next/link";
 import { useState } from "react";
-import { signIn } from "aws-amplify/auth";
+import { signIn, confirmSignIn } from "aws-amplify/auth";
 import { fetchAuthSession } from "aws-amplify/auth";
 import { signOut } from "aws-amplify/auth";
 import { useRouter } from 'next/navigation'
 
 export default function LoginPage() {
-
+    
     const [error, setError] = useState("");
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const router = useRouter()
 
     async function handleLogin() {
+        await signOut()
         try {
             await signOut()
             const result = await signIn({
+
             username: username,
             password: password,
             options: {
@@ -29,8 +31,10 @@ export default function LoginPage() {
                 }
             }
             });
-            
-
+            console.log("Sign-in step:", result.nextStep.signInStep);
+            console.log("Sign in result:", result);
+            console.log("Is signed in:", result.isSignedIn);
+            console.log("Next step:", result.nextStep);
             if (result.isSignedIn) {
                 console.log("signed in")
                 console.log(result)
@@ -39,8 +43,7 @@ export default function LoginPage() {
                 const session = await fetchAuthSession()
                 console.log(session)
 
-                const idToken = session.tokens?.idToken?.toString();
-                const accessToken = session.tokens?.accessToken?.toString();
+                router.replace('/organizationDashboard');
             }
         } catch (error) {
             console.error("Login failed:", error);
