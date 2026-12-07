@@ -3,9 +3,38 @@ import Image from "next/image";
 import styles from "../page.module.css";
 import Link from "next/link";
 import React from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import Cookies from 'js-cookie'
+import { fetchAuthSession } from "aws-amplify/auth";
 
 export default function donationCenterDashboard() {
   const [redraw, setRedraw] = React.useState(0)
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true)
+  const router = useRouter()
+
+
+  useEffect(() => {
+  const checkSession = async () => {
+    try {
+      const session = await fetchAuthSession()
+      const isLoggedIn = Boolean(session.tokens?.accessToken)
+
+      if (!isLoggedIn) {
+        router.replace('/donationCenterLogin')
+      } else {
+        setIsCheckingAuth(false)
+      }
+
+    } catch (error) {
+      console.error('Error fetching auth session:' + error)
+      router.replace('/donationCenterLogin')
+    }
+  }
+
+  checkSession()
+  }, [router])
+
 
   const removeDonationCenter = async (id: number, username: string) => {
     let val = await response(id)
@@ -42,6 +71,10 @@ export default function donationCenterDashboard() {
         method: "POST",
         body: JSON.stringify(payload)
       }).then((response) => response)
+  }
+
+  if (isCheckingAuth) {
+    return <div>Loading dashboard...</div>
   }
 
   return (

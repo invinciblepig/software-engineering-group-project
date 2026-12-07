@@ -15,22 +15,33 @@ export default function LoginPage() {
     const [error, setError] = useState("");
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
-    const router = useRouter();
+    const router = useRouter()
 
     async function handleLogin() {
         await signOut()
         try {
+            await signOut()
             const result = await signIn({
 
             username: username,
-            password: password
+            password: password,
+            options: {
+                clientMetadata: {
+                    requestedGroup: "Organization"
+                }
+            }
             });
             console.log("Sign-in step:", result.nextStep.signInStep);
             console.log("Sign in result:", result);
             console.log("Is signed in:", result.isSignedIn);
             console.log("Next step:", result.nextStep);
             if (result.isSignedIn) {
-                console.log("signed in");
+                console.log("signed in")
+                console.log(result)
+                await router.push('/organizationDashboard')
+
+                const session = await fetchAuthSession()
+                console.log(session)
 
                 router.replace('/organizationDashboard');
             }
