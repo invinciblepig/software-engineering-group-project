@@ -14,26 +14,26 @@ export default function donationCenterDashboard() {
   const router = useRouter()
 
 
-  useEffect(() => {
-  const checkSession = async () => {
-    try {
-      const session = await fetchAuthSession()
-      const isLoggedIn = Boolean(session.tokens?.accessToken)
+  // useEffect(() => {
+  // const checkSession = async () => {
+  //   try {
+  //     const session = await fetchAuthSession()
+  //     const isLoggedIn = Boolean(session.tokens?.accessToken)
 
-      if (!isLoggedIn) {
-        router.replace('/donationCenterLogin')
-      } else {
-        setIsCheckingAuth(false)
-      }
+  //     if (!isLoggedIn) {
+  //       router.replace('/donationCenterLogin')
+  //     } else {
+  //       setIsCheckingAuth(false)
+  //     }
 
-    } catch (error) {
-      console.error('Error fetching auth session:' + error)
-      router.replace('/donationCenterLogin')
-    }
-  }
+  //   } catch (error) {
+  //     console.error('Error fetching auth session:' + error)
+  //     router.replace('/donationCenterLogin')
+  //   }
+  // }
 
-  checkSession()
-  }, [router])
+  // checkSession()
+  // }, [router])
 
 
   const removeDonationCenter = async (id: number, username: string) => {
@@ -73,9 +73,9 @@ export default function donationCenterDashboard() {
       }).then((response) => response)
   }
 
-  if (isCheckingAuth) {
-    return <div>Loading dashboard...</div>
-  }
+  // if (isCheckingAuth) {
+  //   return <div>Loading dashboard...</div>
+  // }
 
   return (
     <div>
