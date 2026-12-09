@@ -28,18 +28,23 @@ export const handler = async (event) => {
     const [categoryItems] = await pool.promise().query(
       "SELECT itemID FROM categoryItems WHERE name = ?", [event.wishlistItem]
     )
-    const [wishlistItems] = await pool.promise().query(
-      "SELECT wishlistID FROM wishlistItems WHERE itemID in (" + categoryItems.map((i) => i.itemID).join(",") + ")" //"SELECT wishlistID FROM wishlistItems WHERE itemID = ?", [categoryItems[0].itemID]
-    )
-    const [wishlists] = await pool.promise().query(
-      "SELECT dcID FROM wishlists WHERE wishlistID in (" + wishlistItems.map((i) => i.wishlistID).join(",") + ")"
-    )
-    const [results] = await pool.promise().query(
-      "SELECT * FROM donationCenters WHERE dcID in (" + wishlists.map((i) => i.dcID).join(",") + ")"
-    )
+    try {
+      const [wishlistItems] = await pool.promise().query(
+        "SELECT wishlistID FROM wishlistItems WHERE itemID in (" + categoryItems.map((i) => i.itemID).join(",") + ")" //"SELECT wishlistID FROM wishlistItems WHERE itemID = ?", [categoryItems[0].itemID]
+      )
+      const [wishlists] = await pool.promise().query(
+        "SELECT dcID FROM wishlists WHERE wishlistID in (" + wishlistItems.map((i) => i.wishlistID).join(",") + ")"
+      )
+      const [results] = await pool.promise().query(
+        "SELECT * FROM donationCenters WHERE dcID in (" + wishlists.map((i) => i.dcID).join(",") + ")"
+      )
 
-    result = 
-      {"DonationCenters": results}
+      result = 
+        {"DonationCenters": results}
+    } catch (e) {
+      result =
+        {"DonationCenters": []}
+    }
 
     code = 200
   } catch (error) {
