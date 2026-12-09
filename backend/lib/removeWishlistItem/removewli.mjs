@@ -25,18 +25,21 @@ export const handler = async (event) => {
   }
 
   try {
-    await CheckValidDCID(event.DCID)
+    const [categoryItem] = await pool.promise().query(
+      "SELECT itemID FROM categoryItems WHERE name = ?", [event.wishlistItem]
+    )
+    const [wishlist] = await pool.promise().query(
+      "SELECT wishlistID FROM wishlists WHERE dcID = ?", [event.dcID]
+    )
     const [results] = await pool.promise().query(
-      "SELECT * FROM donationCenters WHERE dcID=?", [event.DCID])
+      "SELECT * FROM wishlistItems WHERE wishlistID = ? AND itemID = ?", [wishlist[0].wishlistID, categoryItem[0].itemID]
+    )
 
+    pool.query("DELETE FROM wishlistItems WHERE wishlistID = ? AND itemID = ?", [wishlist[0].wishlistID, categoryItem[0].itemID]) // deletes
+    
     result = 
-      {"donationCenter":
-        {"username": results[0].username, 
-        "address": results[0].address, 
-        "gpsLocation": {"long": results[0].longitude, "lat": results[0].latitude}}}
-
+      {"Removed": results}
     code = 200
-    pool.query("DELETE FROM donationCenters WHERE dcID=?", [event.DCID]) // deletes
   } catch (error) {
     result = "SQL error:" + error
     code = 400
