@@ -90,8 +90,8 @@ export default function donationCenterDashboard() {
       }).then((response) => response)
   }
 
-  const searchByWishlistItem = async (paginate: number) => {
-    let val = await searchWishlistResponse()
+  const searchByWishlistItem = async (item:string) => {
+    let val = await searchWishlistResponse(item)
     let result = await val.json()
     model.donation_centers_wishlists = []
     try {
@@ -112,10 +112,10 @@ export default function donationCenterDashboard() {
     setRedraw(redraw + 1)
   }
 
-  const searchWishlistResponse = async () => {
-    let payload = {"wishlistItem": "test"}
+  const searchWishlistResponse = async (item:string) => {
+    let payload = {"wishlistItem": item}
 
-    return fetch("",
+    return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/searchdc",
       {
         method: "POST",
         body: JSON.stringify(payload)
