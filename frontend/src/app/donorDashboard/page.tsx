@@ -5,6 +5,7 @@ import Link from "next/link";
 import React from 'react'
 import { useEffect } from "react";
 import { Model, DonationCenter } from './model'
+import { useRouter } from 'next/navigation'
 
 import { MapContainer, TileLayer, Marker, Popup, useMapEvents, useMap, useMapEvent } from 'react-leaflet';
 import "leaflet/dist/leaflet.css";
@@ -15,6 +16,7 @@ import 'leaflet-geosearch/assets/css/leaflet.css';
 export default function donationCenterDashboard() {
   const [model, setModel] = React.useState(new Model())
   const [redraw, setRedraw] = React.useState(0)
+  const router = useRouter()
 
   /**
    * Pagination for donation centers
@@ -153,6 +155,7 @@ export default function donationCenterDashboard() {
               <p>unique dcID: {c.dcid}</p>
               <p>address: {c.addr}</p>
               <p>lat: {c.lat}, long: {c.long}</p>
+              <button className="donate" onClick={() => prepareBox(c)}>Donate Here</button>
             </div>
           </div>
         )
@@ -167,6 +170,7 @@ export default function donationCenterDashboard() {
               <p>unique dcID: {c.dcid}</p>
               <p>address: {c.addr}</p>
               <p>lat: {c.lat}, long: {c.long}</p>
+              <button className="donate" onClick={() => prepareBox(c)}>Donate Here</button>
             </div>
           </div>
         )
@@ -181,11 +185,17 @@ export default function donationCenterDashboard() {
               <p>unique dcID: {c.dcid}</p>
               <p>address: {c.addr}</p>
               <p>lat: {c.lat}, long: {c.long}</p>
+              <button className="donate" onClick={() => prepareBox(c)}>Donate Here</button>
             </div>
           </div>
         )
       )
     }
+  }
+
+  const prepareBox = (donation_center: DonationCenter) => {
+    sessionStorage.setItem('prepareBoxPayload', JSON.stringify(donation_center))
+    router.push('/prepareBox')
   }
 
   return (
