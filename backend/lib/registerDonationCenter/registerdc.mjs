@@ -13,14 +13,6 @@ export const handler = async (event) => {
   let result
   let code
 
-  let CheckValidUsername = (name) => {
-
-  }
-
-  let CheckValidAddress = (address) => {
-
-  }
-
   let registerDonationCenter = async (name, address, long, lat) => {
     // find the dcid, inventoryID, and wishlistID of the last entry of donationCenters
     const [lastEntry] = await pool.promise().query(`

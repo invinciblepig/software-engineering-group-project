@@ -40,6 +40,8 @@ const pool = mysql.createPool({
          expiration = VALUES(expiration)`,
         [dcID, token, futureDate]
       )
+
+      return token
     } 
     
 export const handler = async (event) => {
@@ -56,9 +58,10 @@ export const handler = async (event) => {
 
     const [tokens] = await pool.promise().query(
       "SELECT * FROM tokens WHERE dcID=?", [id])
-    await createNewToken(id)
+    let newToken = await createNewToken(id)
 
-    result = {"dcID": donationCenters[0].dcID} 
+    result = {"dcID": donationCenters[0].dcID,
+              "token": newToken}
     code = 200
   } catch (error) {
     result = "SQL error:" + error

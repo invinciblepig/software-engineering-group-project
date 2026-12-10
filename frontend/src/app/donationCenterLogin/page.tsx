@@ -3,25 +3,31 @@ import Image from "next/image";
 import styles from "../page.module.css";
 import React from 'react'
 import Link from 'next/link';
+import { useRouter } from 'next/navigation'
 export default function donationCenterLogin() {
   const [redraw, setRedraw] = React.useState(0)
+  const router = useRouter()
 
-  // interface Payload {
-  //   token: string;
-  // }
 
   const loginDonationCenter = async (name: String) => {
-    let val = await response(name)
+    let val = await handleLogin(name)
+
     let result = await val.json()
     if (result.statusCode == 200) {
-      document.getElementById("response")!.textContent = "Login Success! " + JSON.stringify(result.body)
+      document.getElementById("response")!.textContent = "Login Success! " + JSON.stringify(result.body.token)
+
+
+      const token = JSON.stringify(result.body.token)
+      document.cookie = `token=${token}; path=/`
+
+      await router.push('/donationCenterDashboard')
     } else {
       document.getElementById("response")!.textContent = "Login Failed... " + JSON.stringify(result.body)
     }
     // const payload = JSON.parse(result.body) as Payload;
   }
 
-  const response = (name: String) => {
+  const handleLogin = (name: String) => {
     let payload = { "DCUsername" : name }
     
     return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/logindc",
