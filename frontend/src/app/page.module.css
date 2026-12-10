@@ -9,23 +9,29 @@
   --button-secondary-hover: #f2f2f2;
   --button-secondary-border: #ebebeb;
 
+  border: 1px solid black;
+
     
   display: flex;
+  width: 100%;
   flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   font-family: var(--font-geist-sans);
   background-color: var(--background);
+  margin: auto;
+  text-align: center;
 }
 
 .main {
+  border: 8px solid rgb(231, 255, 111);
   display: flex;
+  margin: auto;
   flex: 1;
   width: 100%;
-  max-width: 800px;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   background-color: var(--foreground);
   padding: 120px 60px;
@@ -142,6 +148,8 @@ a.secondary {
   }
 }
 
+/* @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap'); */
+
 .code {
   font-family: var(--font-geist-mono);
   font-size: 0.9em;
@@ -151,6 +159,7 @@ a.secondary {
 }
 
 .categorydiv {
+  font-style: "Inter";
   background-color: gainsboro;
   display: flex;
   flex-direction: column;
@@ -160,18 +169,19 @@ a.secondary {
   width: 500px;
 }
 
-.categorydiv button {
-  background-color: lightcyan;
-  border: 1px solid black;
-  min-width: 50px;
-}
 
 .categorydivheader {
+  font-weight: bold;
   display: flex;
   flex-wrap: wrap;
   flex-direction: row;
   justify-content: space-between;
   padding: 5px;
+}
+
+.main select {
+  background-color: #F3EEEE;
+  border: none;
 }
 
 main.th {
@@ -190,10 +200,19 @@ main.th {
   width: 100px;
 }
 
-/* .test-input--active {
-  background-color: green;
-} */
 .test-input--hidden {
   display:none;
   visibility: hidden;
+}
+
+.page button {
+  background-color: #7FC3F4;
+  font-weight: bold;
+  border: 1px solid black;
+  min-width: 50px;
+}
+
+.page button:hover {
+    background-color: #567287;
+
 }

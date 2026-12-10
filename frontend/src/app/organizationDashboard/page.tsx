@@ -173,9 +173,6 @@ export default function organizationDashboard() {
     }
 
     const testSubmitFunction = async (formData) => {
-        // let categoryItemNames = formData.getAll("categoryItemName")
-        // let categoryItemLowPrice = formData.getAll("minimumPrice")
-        // let categoryItemHighPrice = formData.getAll("maximumPrice")
         let categoryName = formData.get("categorySelect")
         console.log("Category Name is: " + categoryName)
         let payload = {
@@ -211,6 +208,16 @@ export default function organizationDashboard() {
         }
     }
 
+    const donationCenters = async () => {
+          let payload = {"startEntry": 1, "endEntry": 2}
+        let response = await fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/listdc",
+      {
+        method: "POST",
+        body: JSON.stringify(payload)
+      }).then((response) => response)
+
+      setDonationCenters(response.json())
+    }
 
     function CategoryItemRow({ catItem }) {
         const [isInputActive, setIsInputActive] = React.useState(false);
@@ -255,7 +262,6 @@ export default function organizationDashboard() {
         }
         return (
             <tr>
-                {/* <form> */}
                 <td><p className={styles[`test-input--${!isInputActive ? "active" : "hidden"}`]} style={{ textOverflow: 'ellipsis', whiteSpace: 'noWrap', overflow: 'hidden', width: '150px' }}>{catItem.name}</p>
                     <span><input type="text" min="0.00" step="0.01" className={styles[`test-input--${isInputActive ? "active" : "hidden"}`]} value={currentCategoryItemEdit.name} onChange={(e) => updateCategoryItemEdit("name", e.target.value)}></input></span>
                 </td>
@@ -268,17 +274,55 @@ export default function organizationDashboard() {
                 <td><div>
                     {!isInputActive && <button type="button" onClick={() => setIsInputActive(true)} >&#9998;</button>}
                     {!isInputActive && <button type="button" onClick={() => removeCategoryItem(catItem.itemID)}>&#128465;</button>}
-                    {isInputActive && <button type="submit" onClick={() => editCategoryItem(catItem, currentCategoryItemEdit)}>&#10003;</button>}
+                    {isInputActive && <button type="submit" formAction={() => editCategoryItem(catItem, currentCategoryItemEdit)}>&#10003;</button>}
                     {isInputActive && <button type="button" onClick={() => cancelEdit()}>&#88;</button>}
                 </div></td>
-                {/* </form> */}
             </tr>
         )
     }
 
+    function DisplayDonationCenters() {
+        const [pageNumber, setPageNumber] = React.useState(0)
+        const [donationCenters, setDonationCenters] = React.useState([])
+
+        function DonationCenterRow(donationCenter) {
+            return(
+                <tr>
+                    <td>{donationCenter.username}</td>
+                    <td>{donationCenter.address}</td>
+                    <td>{donationCenter.totalItems}</td>
+                    <td>{donationCenter.totalInventory}</td>
+                </tr>
+            )
+        }
+        
+        return (
+            <div>
+                <h2>Donation Centers</h2>
+                <button>back</button><button>forward</button>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Donation Center Name</th>
+                        <th>Address</th>
+                        <th>Total Items</th>
+                        <th>Total $$</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {donationCenters.map(donationCenter =>
+                        <DonationCenterRow donationCenter = {donationCenter}/>
+                    )}
+                </tbody>
+            </table>
+            </div>
+
+        )
+    }
 
     React.useEffect(() => { categories(); }, []);
     React.useEffect(() => { categoryItems(); }, []);
+    React.useEffect(() => {donationCenters();}, [])
 
 
     if (isCheckingAuth) {
@@ -358,6 +402,7 @@ export default function organizationDashboard() {
                                 <button type="button" onClick={() => removeCategory(category.name)}>X</button>
                             </div>
                             <div className={styles.categorytable}>
+                                <form>
                                 <table>
                                     <thead>
                                         <tr>
@@ -372,11 +417,13 @@ export default function organizationDashboard() {
                                         ))}
                                     </tbody>
                                 </table>
+                                </form>
                             </div>
                         </div>
                     )
                 }
-                <p id="categories"></p>
+
+                <DisplayDonationCenters/>
             </main>
         </div>
     );
