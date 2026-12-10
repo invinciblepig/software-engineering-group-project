@@ -1,8 +1,25 @@
 // ENTITY object
 export class Model {
-    box: Item[] = []
+    box: ItemDonated[] = []
     categoryItems: Item[] = []
-    
+}
+
+export class ItemDonated {
+    itemBoxID: number
+    item: Item
+    priceDollar: number
+    priceCent: number
+    inputPrice: string
+
+    constructor(i: Item, pd: number, pc: number, existingBox: ItemDonated[]) {
+        this.item = i
+        this.priceDollar = pd
+        this.priceCent = pc
+        this.inputPrice = ""
+
+        const maxID = existingBox.reduce((max, item) => (item.itemBoxID > max ? item.itemBoxID : max), 0)
+        this.itemBoxID = maxID + 1
+    }
 }
 
 export class Item {
