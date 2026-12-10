@@ -10,7 +10,7 @@ import { generatePDF } from "./pdf.jsx"
 
 export default function prepareBox() {
     const [model, setModel] = React.useState(new Model())
-    const [donationCenter, setdonationCenter] = useState(null)
+    const [donationCenter, setdonationCenter] = useState<DonationCenter | null>(null)
     const [redraw, setRedraw] = React.useState(0)
     const hasFetched = useRef(false)
 
@@ -130,14 +130,29 @@ export default function prepareBox() {
         )
     }
 
-    const PdfGenerator = () => {
-        generatePDF(JSON.stringify(model.box))
+
+    const addInventoryItemResponse = async () => {
+        if (donationCenter !== null) {
+            const payload = {
+                inventoryID: donationCenter.dcid,
+                box: model.box
+            }
+            console.log(JSON.stringify(payload))
+            return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/addinvitem",
+            {
+                method: "POST",
+                body: JSON.stringify(payload)
+            }).then((response) => response)
+        }
     }
 
-    function handleCompleteBox(e: React.FormEvent<HTMLFormElement>) {
+    const handleCompleteBox = async (e: React.FormEvent<HTMLFormElement>) => {
         // Prevent the browser from reloading the page
         e.preventDefault()
-        PdfGenerator()
+        let val = await addInventoryItemResponse()
+        let result = await val.json()
+        console.log(result)
+        generatePDF(JSON.stringify(model.box))
     }
 
     return (
