@@ -1,3 +1,4 @@
+import { config } from './config.mjs'
 import mysql from 'mysql2'
 
 export const handler = async (event) => {
@@ -5,10 +6,10 @@ export const handler = async (event) => {
   let code
 
   var pool = mysql.createPool({
-    host: process.env.RDS_HOST,
-    user: process.env.RDS_USER,
-    password: process.env.RDS_PASSWORD,
-    database: process.env.RDS_DATABASE
+    host: config.host,
+    user: config.user,
+    password: config.password,
+    database: config.database
   })
 
   let CheckValidDCID = (id) => {
@@ -24,8 +25,33 @@ export const handler = async (event) => {
     })
   }
 
+  let searchToken = (token) => {
+    return new Promise((resolve, reject) => {
+        pool.query("SELECT * FROM tokens WHERE token=?", [token], (error, rows) => {
+            if (error) {
+                return reject(error.sqlMessage)
+            }
+            if (rows.length == 1) {
+              const expiration = new Date(rows[0].expiration)
+              const now = new Date()
+              if (expiration > now) {
+                return resolve(rows[0].dcID)
+              }
+            }
+            return reject("unable to locate token '" + token + "'")
+        })
+    })
+}
+
   try {
     await CheckValidDCID(event.DCID)
+    // This returns the DCID associated with the token
+    let tokenResponse = await searchToken(event.token)
+
+    if (tokenResponse != event.DCID) {
+      throw new Error("Invalid Token")
+    }
+
     const [results] = await pool.promise().query(
       "SELECT * FROM donationCenters WHERE dcID=?", [event.DCID])
 

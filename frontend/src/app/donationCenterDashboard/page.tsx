@@ -12,8 +12,9 @@ export default function donationCenterDashboard() {
   const [redraw, setRedraw] = React.useState(0)
   const [isCheckingAuth, setIsCheckingAuth] = useState(true)
   const router = useRouter()
+  let localToken = ""
 
-
+// cognito version
   // useEffect(() => {
   // const checkSession = async () => {
   //   try {
@@ -35,19 +36,50 @@ export default function donationCenterDashboard() {
   // checkSession()
   // }, [router])
 
+  const checkSession = async () => {
+    try {
+      localToken = localStorage.getItem('authToken')!
+      console.log(localToken)
+      if (localToken !== null) {
+        const isLoggedIn = await checkTokenResponse(localToken)
+        console.log(isLoggedIn)
+        if (isLoggedIn) {
+          setIsCheckingAuth(false)
+        }
+      } else {
+        router.replace('/donationCenterLogin')
+      }
 
-  const removeDonationCenter = async (id: number, username: string) => {
-    let val = await response(id)
-    let result = await val.json()
-    if (id == undefined) {
-      document.getElementById("response")!.textContent = "Donation center \"" + username + "\" does not exist"
-    } else {
-      document.getElementById("response")!.textContent = "Successfully removed donation center #" + id + ": "  + username
+    } catch (error) {
+      console.error('Error fetching auth session:' + error)
+      router.replace('/donationCenterLogin')
     }
   }
 
-  const response = async (id:number) => {
-    let payload = { "DCID" : id, "token" : "testashdgkfjahsdul"}
+  useEffect(() => {
+  checkSession()
+  }, [router])
+
+    const logout = async () => {
+        await localStorage.removeItem('authToken')
+        setIsCheckingAuth(true)
+        checkSession()
+    }
+
+  const removeDonationCenter = async (id: number, username: string) => {
+    let val = await removeResponse(id)
+    let result = await val.json()
+    if (id == undefined) {
+      // document.getElementById("response")!.textContent = "Donation center \"" + username + "\" does not exist"
+      document.getElementById("response")!.textContent = "Invalid Username"
+    } else {
+      document.getElementById("response")!.textContent = "Successfully removed donation center #" + id + ": "  + username
+      logout()
+    }
+  }
+
+  const removeResponse = async (id:number) => {
+    let payload = { "DCID" : id, "token" : localToken}
 
     return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/removedc",
       {
@@ -73,9 +105,20 @@ export default function donationCenterDashboard() {
       }).then((response) => response)
   }
 
-  // if (isCheckingAuth) {
-  //   return <div>Loading dashboard...</div>
-  // }
+  const checkTokenResponse = (token: String) => {
+    let payload = { "token" : token }
+    console.log(payload)
+
+    return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/checkToken",
+      {
+        method: "POST",
+        body: JSON.stringify(payload)
+      }).then((response) => response)
+  }
+
+  if (isCheckingAuth) {
+    return <div>Loading dashboard...</div>
+  }
 
   return (
     <div>
@@ -83,9 +126,14 @@ export default function donationCenterDashboard() {
         <div style={{ textAlign: "center" }}><Link href="/" className="button" style={{padding: "14px"}}>
           Back To Main
         </Link>
-        <div style={{ textAlign: "center" }}><Link href="/donationCenterLogin" className="button">
-          Go to Login
-        </Link></div>
+        <div style={{ textAlign: "center" }}>
+          <button 
+          type="button" 
+          onClick={logout} 
+          >
+          Log Out
+          </button>
+        </div>
         <div style={{ textAlign: "center" }}><h1>Donation Center Dashboard</h1></div>
         
         

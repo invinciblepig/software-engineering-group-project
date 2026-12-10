@@ -18,7 +18,7 @@ export default function donationCenterLogin() {
 
 
       const token = JSON.stringify(result.body.token)
-      document.cookie = `token=${token}; path=/`
+      localStorage.setItem('authToken', token)
 
       await router.push('/donationCenterDashboard')
     } else {
