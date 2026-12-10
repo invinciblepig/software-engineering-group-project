@@ -4,9 +4,12 @@ import styles from "../page.module.css";
 import Link from "next/link";
 import React from 'react'
 import { invalidateSegmentCacheEntries } from "next/dist/client/components/segment-cache/cache";
+import { ProviderUserIdentifierType$ } from "@aws-sdk/client-cognito-identity-provider";
+
+
+
 
 export default function organizationDashboard() {
-    const [redraw, setRedraw] = React.useState(0);
     const [cat, setCats] = React.useState([])
     const [savedCategoryItems, setSavedCategoryItems] = React.useState([])
     const [newCategoryItems, setNewCategoryItems] = React.useState([
@@ -18,12 +21,12 @@ export default function organizationDashboard() {
         }
     ])
 
+
     const updateCategoryItem = (id, field, newVal) => {
-        console.log("The issue is coming from updateCategoryItem.")
         setNewCategoryItems(prevItems =>
             prevItems.map(item => {
-                if(item.id === id) {
-                    return {...item, [field]: newVal}
+                if (item.id === id) {
+                    return { ...item, [field]: newVal }
                 } else {
                     return item
                 }
@@ -34,44 +37,35 @@ export default function organizationDashboard() {
 
     const addCategory = async (formData) => {
         const categoryName = formData.get("catName")
-        let payload = {"name": categoryName}
-            const response = fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/addCategory", 
-                {
-                    method: "POST",
-                    body: JSON.stringify(payload),
-                }).then((response) => response)
-            await categories()
-            setRedraw(redraw + 1)  
-        // if (categoryName.value != "") {
-        //     let payload = {"name": categoryName.value}
-        //     const response = fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/addCategory", 
-        //         {
-        //             method: "POST",
-        //             body: JSON.stringify(payload),
-        //         }).then((response) => response)
-        //     await categories()
-        //     setRedraw(redraw + 1)  
-        // }
+        let payload = { "name": categoryName }
+        const response = fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/addCategory",
+            {
+                method: "POST",
+                body: JSON.stringify(payload),
+            }).then((response) => response)
+        setCats(prevCats => [
+            ...prevCats,
+            { "name": categoryName }]
+        )
     }
 
-    const removeCategory = async (formData) => {
-        const categoryName = formData.get("catName")
-        // if (categoryName.value != "") {
-            let payload = {"name": categoryName}
-            const response = fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/removeCategory", 
-                {
-                    method: "POST",
-                    body: JSON.stringify(payload),
-                }).then((response) => response)
-            await categories()
-            setRedraw(redraw + 1)  
-        // }
+    const removeCategory = async (categoryName) => {
+
+        let payload = { "name": categoryName }
+        const response = fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/removeCategory",
+            {
+                method: "POST",
+                body: JSON.stringify(payload),
+            }).then((response) => response)
+        setCats(prevCats =>
+            prevCats.filter(cat => cat.name != categoryName)
+        )
     }
 
     const categories = async () => {
         try {
-            const response = await fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/showOrganizationDashboard", 
-                {"method": "POST"}
+            const response = await fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/showOrganizationDashboard/getCategories",
+                { "method": "POST" }
             )
             let result = await response.json()
             console.log(JSON.parse(result.body))
@@ -79,11 +73,22 @@ export default function organizationDashboard() {
         } catch (error) {
             console.log(error)
         }
-        
+    }
+
+    const categoryItems = async () => {
+        try {
+            const response = await fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/showOrganizationDashboard/getCategoryItems",
+                { "method": "POST" }
+            )
+            let result = await response.json()
+            console.log(JSON.parse(result.body))
+            setSavedCategoryItems(JSON.parse(result.body))
+        } catch (error) {
+            console.log(error)
+        }
     }
 
     const addCategoryItem = () => {
-        console.log("The issue is coming from addCategoryItem.")
         setNewCategoryItems(prevItems => [
             ...prevItems,
             {
@@ -93,50 +98,44 @@ export default function organizationDashboard() {
                 "maximumPrice": ""
             }]
         )
-        // let categoryItemTable = document.querySelector("tbody");
-        // const newRow = categoryItemTable.insertRow();
-        
-        // //initialize the new rows 
-        // let newRowName = newRow.insertCell()
-        // let newRowLow = newRow.insertCell()
-        // let newRowHigh = newRow.insertCell()
-        // let newRowAction = newRow.insertCell()
-
-        // //initialize name input and append to row
-        // let rowNameInput = document.createElement("input")
-        // rowNameInput.type = "input"
-        // rowNameInput.placeholder = "category item name"
-        // rowNameInput.name = "categoryItemName"
-        // rowNameInput.required = true
-        // newRowName.append(rowNameInput)
-        
-        // //initialize min price input and append to row
-        // let rowLowInput = document.createElement("input")
-        // rowLowInput.type = "number"
-        // rowLowInput.placeholder = "minimum price"
-        // rowLowInput.min = "0.00"
-        // rowLowInput.step = "0.1"
-        // rowLowInput.name = "minimumPrice"
-        // rowLowInput.required = true
-        // newRowLow.append(rowLowInput)
-
-        // //initialize max price input and append to row
-        // let rowHighInput = document.createElement("input")
-        // rowHighInput.type = "number"
-        // rowHighInput.placeholder =  "maximum price"
-        // rowHighInput.min = "0.00"
-        // rowHighInput.step = "0.1"
-        // rowHighInput.name = "maximumPrice"
-        // rowLowInput.required = true
-        // newRowHigh.append(rowHighInput)
-        // setRedraw(redraw + 1)  
 
     }
 
-    const removeCategoryItem = (id) => {
-        console.log("The issue is coming from removeCategoryItemy.")
-        setNewCategoryItems(prevItems => 
+    const removeCategoryItemFromUpload = (id) => {
+        setNewCategoryItems(prevItems =>
             prevItems.filter(item => item.id != id)
+        )
+    }
+
+    const editCategoryItem = (catItemToEdit, newCatItem) => {
+        let payload = { "catItem": catItemToEdit, "newCatItem": newCatItem }
+        const response = fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/showOrganizationDashboard/editCategoryItems",
+            {
+                method: "POST",
+                body: JSON.stringify(payload),
+            }).then((response) => response)
+        console.log(catItemToEdit)
+        console.log(newCatItem)
+        console.log(response)
+        savedCategoryItems
+        setSavedCategoryItems(prevCatItems =>
+            prevCatItems.map(catItem => {
+                if (catItem.itemID == catItemToEdit.itemID) {
+                    return newCatItem
+                }
+                return catItem
+            }))
+    }
+
+    const removeCategoryItem = (itemID) => {
+        let payload = { "itemID": itemID }
+        const response = fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/showOrganizationDashboard/removeCategoryItem",
+            {
+                method: "POST",
+                body: JSON.stringify(payload),
+            }).then((response) => response)
+        setSavedCategoryItems(prevCatItems =>
+            prevCatItems.filter(catItem => catItem.itemID != itemID)
         )
     }
 
@@ -145,45 +144,33 @@ export default function organizationDashboard() {
         // let categoryItemLowPrice = formData.getAll("minimumPrice")
         // let categoryItemHighPrice = formData.getAll("maximumPrice")
         let categoryName = formData.get("categorySelect")
-        console.log("We are indeed getting here")
-        let payload = {"items": newCategoryItems.map(item => {
-            let highPrice = parseFloat(item.maximumPrice)
-            let lowPrice = parseFloat(item.minimumPrice)
+        console.log("Category Name is: " + categoryName)
+        let payload = {
+            "items": newCategoryItems.map(item => {
+                let highPrice = parseFloat(item.maximumPrice)
+                let lowPrice = parseFloat(item.minimumPrice)
 
-            return {
-                name: item.name,
-                lowDollar: Math.trunc(lowPrice),
-                lowCent: Math.round((lowPrice % 1) * 100),
-                highDollar: Math.trunc(highPrice),
-                highCent: Math.round((highPrice % 1) * 100),
-                catName: categoryName
-            };
-        })}
-
-
-
-        // for(let i = 0; i < categoryItemNames.length; i++) {
-        //     //Building an object to append to the JSON payload
-        //     let lowDollar = Math.trunc(parseInt(categoryItemLowPrice[i]))
-        //     let highDollar = Math.trunc(parseInt(categoryItemHighPrice[i]))
-        //     let lowCent = Math.trunc(((parseFloat(categoryItemLowPrice[i]) % 1) * 100))
-        //     let highCent = Math.trunc((parseFloat(categoryItemHighPrice[i]) % 1) * 100)
-        //     console.log(categoryItemLowPrice[i])
-        //     payload.items.push({"name": categoryItemNames[i], "lowDollar": lowDollar, "lowCent": lowCent, "highDollar": highDollar, "highCent": highCent, "catName": categoryName})
-        // }
-        console.log(payload)
-        // console.log(JSON.stringify(payload))
-
+                return {
+                    name: item.name,
+                    lowDollar: Math.trunc(lowPrice),
+                    lowCent: Math.round((lowPrice % 1) * 100),
+                    highDollar: Math.trunc(highPrice),
+                    highCent: Math.round((highPrice % 1) * 100),
+                    catName: categoryName
+                };
+            })
+        }
         let response = await fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/uploadCategoryItems",
-            {"method": "POST",
+            {
+                "method": "POST",
                 "body": JSON.stringify(payload)
             }
         )
-
-        if(response.ok) {
-            console.log(JSON.stringify(response.body))
+        if (response.ok) {
+            let result = await response.json()
+            console.log(JSON.parse(result.body))
             console.log("it's ok")
-            setSavedCategoryItems((prevItems) => [...prevItems, ...newCategoryItems])
+            setSavedCategoryItems((prevItems) => [...prevItems, ...JSON.parse(result.body)])
             setNewCategoryItems([]);
 
         } else {
@@ -192,76 +179,161 @@ export default function organizationDashboard() {
     }
 
 
-       
+    function CategoryItemRow({ catItem }) {
+        const [isInputActive, setIsInputActive] = React.useState(false);
+        const [currentCategoryItemEdit, setCurrentCategoryEdit] = React.useState(catItem)
 
-    React.useEffect(() => {
-    categories();
-}, []);
+        const updateCategoryItemEdit = (field, change: string) => {
+            if (field == "minimumPrice") {
+                let lowDollar = parseInt(change)
+                let lowCent = (parseFloat(change) % 1) * 100
+
+                setCurrentCategoryEdit((prevEdit) => ({
+                    ...prevEdit,
+                    lowDollar: lowDollar,
+                    lowCent: lowCent
+                }))
+
+            } else if (field == "maximumPrice") {
+
+                let highDollar = parseInt(change)
+                let highCent = (parseFloat(change) % 1) * 100
+
+                setCurrentCategoryEdit((prevEdit) => ({
+                    ...prevEdit,
+                    highDollar: highDollar,
+                    highCent: highCent
+                }))
+
+
+            } else {
+                setCurrentCategoryEdit((prevEdit) => ({
+                    ...prevEdit,
+                    [field]: change
+                }))
+            }
+
+
+        }
+
+        const cancelEdit = () => {
+            setIsInputActive(false)
+            setCurrentCategoryEdit(catItem)
+        }
+        return (
+            <tr>
+                {/* <form> */}
+                <td><p className={styles[`test-input--${!isInputActive ? "active" : "hidden"}`]} style={{ textOverflow: 'ellipsis', whiteSpace: 'noWrap', overflow: 'hidden', width: '150px' }}>{catItem.name}</p>
+                    <span><input type="text" min="0.00" step="0.01" className={styles[`test-input--${isInputActive ? "active" : "hidden"}`]} value={currentCategoryItemEdit.name} onChange={(e) => updateCategoryItemEdit("name", e.target.value)}></input></span>
+                </td>
+                <td><span className={styles[`test-input--${!isInputActive ? "active" : "hidden"}`]}>${(currentCategoryItemEdit.lowDollar + (currentCategoryItemEdit.lowCent / 100)).toFixed(2)}</span>
+                    <span><input type="number" min="0.00" step="0.01" value={(currentCategoryItemEdit.lowDollar + (currentCategoryItemEdit.lowCent / 100))} className={styles[`test-input--${isInputActive ? "active" : "hidden"}`]} onChange={(e) => updateCategoryItemEdit("minimumPrice", e.target.value)}></input></span>
+                </td>
+                <td><span className={styles[`test-input--${!isInputActive ? "active" : "hidden"}`]}>${(catItem.highDollar + (catItem.highCent / 100)).toFixed(2)}</span>
+                    <span><input type="number" min="0.00" step="0.01" value={(currentCategoryItemEdit.highDollar + (currentCategoryItemEdit.highCent / 100))} className={styles[`test-input--${isInputActive ? "active" : "hidden"}`]} onChange={(e) => updateCategoryItemEdit("maximumPrice", e.target.value)}></input></span>
+                </td>
+                <td><div>
+                    {!isInputActive && <button type="button" onClick={() => setIsInputActive(true)} >&#9998;</button>}
+                    {!isInputActive && <button type="button" onClick={() => removeCategoryItem(catItem.itemID)}>&#128465;</button>}
+                    {isInputActive && <button type="submit" onClick={() => editCategoryItem(catItem, currentCategoryItemEdit)}>&#10003;</button>}
+                    {isInputActive && <button type="button" onClick={() => cancelEdit()}>&#88;</button>}
+                </div></td>
+                {/* </form> */}
+            </tr>
+        )
+    }
+
+
+    React.useEffect(() => { categories(); }, []);
+    React.useEffect(() => { categoryItems(); }, []);
+
     return (
-    
-    <div className={styles.page}>
 
-        <Link href="/" className="button">
-            Back To Main
-        </Link>
-        <Link href="/changePassword" className="button">
+        <div className={styles.page}>
+
+            <Link href="/" className="button">
+                Back To Main
+            </Link>
+            <Link href="/changePassword" className="button">
                 Change Password
             </Link>
-      <main className={styles.main}>
-        <h1>Organization  Dashboard</h1>
-        <div id="catItemsUpload">
-            <form action={testSubmitFunction}>
-            <button id="newCatItem" type= "button" onClick={ () => addCategoryItem()} formNoValidate>Make new category item</button>
-            <button type="submit">Upload Item(s)</button>
-            <label>Upload to Category:</label>
-            <select name = "categorySelect">
-            {
-                cat.map(category =>
-                <option name= {category.name}>{category.name}</option>
-                )
-            }
-            </select>
-            <table>
-                <thead>
-                    <th>Name</th>
-                    <th>Low Price</th>
-                    <th>High Price</th>
-                    <th>Actions</th>
-                </thead>
-            <tbody>
-              {
-                newCategoryItems.map(item => (
-                    <tr key= {item.id}>
-                    <td><input id="catItemName" type="text" placeholder="category item name" value = {item.name} required onChange={ e => updateCategoryItem(item.id, "name", e.target.value)}/></td>
-                    <td><input id="catItemMin" type="number" min="0.00" step = "0.01" placeholder="minimum price" value = {item.minimumPrice} required onChange={ e => updateCategoryItem(item.id, "minimumPrice", e.target.value)}/></td>
-                    <td><input id="catItemMax" type="number" min="0.00" step = "0.01" placeholder="maximum price" value = {item.maximumPrice} required onChange={ e => updateCategoryItem(item.id, "maximumPrice", e.target.value)}/></td>
-                    <td>
-                      <button type="button" onClick={() => removeCategoryItem(item.id)}>&#128465;</button>
-                    </td>
-                  </tr>
-                ))
+            <main className={styles.main}>
+                <h1>Organization  Dashboard</h1>
+                <div id="catItemsUpload">
+                    <form action={testSubmitFunction}>
+                        <label>Bulk Upload: </label>
+                        <button id="newCatItem" type="button" onClick={() => addCategoryItem()} formNoValidate>Make New Category Item</button>
+                        <button type="submit">Upload Item(s)</button>
+                        <label>Upload to Category:</label>
+                        <select name="categorySelect">
+                            {
+                                cat.map(category =>
+                                    <option name={category.name}>{category.name}</option>
+                                )
+                            }
+                        </select>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Low Price</th>
+                                    <th>High Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {
+                                    newCategoryItems.map(item => (
+                                        <tr key={item.id}>
+                                            <td><input id="catItemName" type="text" placeholder="category item name" value={item.name} required onChange={e => updateCategoryItem(item.id, "name", e.target.value)} /></td>
+                                            <td><input id="catItemMin" type="number" min="0.00" step="0.01" placeholder="minimum price" value={item.minimumPrice} required onChange={e => updateCategoryItem(item.id, "minimumPrice", e.target.value)} /></td>
+                                            <td><input id="catItemMax" type="number" min="0.00" step="0.01" placeholder="maximum price" value={item.maximumPrice} required onChange={e => updateCategoryItem(item.id, "maximumPrice", e.target.value)} /></td>
+                                            <td>
+                                                <button type="button" onClick={() => removeCategoryItemFromUpload(item.id)}>&#128465;</button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                }
+
+                            </tbody>
+                        </table>
+                    </form>
+                </div>
+                <form>
+                    <label><b>Category Name: </b></label><input name="catName" minLength="1" type="text" required /><button className="button" id="addCatButton" type="submit" formAction={addCategory} >Add Category</button>
+                </form>
+
+
+                <p> List of Categories: </p>
+
+                {
+                    cat.map(category =>
+
+                        <div className={styles.categorydiv} id={`${category}div`}>
+                            <div className={styles.categorydivheader}>
+                                <p id={category}>{category.name}</p>
+                                <button type="button" onClick={() => removeCategory(category.name)}>X</button>
+                            </div>
+                            <div className={styles.categorytable}>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Category Item Name</th>
+                                            <th>Min Price</th>
+                                            <th>Max Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {savedCategoryItems.filter(cat => cat.catName == category.name).map(catItem => (
+                                            <CategoryItemRow catItem={catItem} />
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    )
                 }
-                
-            </tbody>
-          </table>
-          </form>
+                <p id="categories"></p>
+            </main>
         </div>
-        <form>
-        <label><b>Category Name: </b></label><input name="catName" type="text" />
-        
-        <p> List of Categories: </p>
-
-        {
-            cat.map(category =>
-              <p id= {category}>{category.name}</p>
-            )
-          }
-
-        <p id="categories"></p>
-        <button className="button" id = "addCatButton" type="submit" formAction={addCategory}>Add Category</button>
-        <button className="button" id = "removeCatButton" type="submit" formAction={removeCategory}>Remove Category</button>
-        </form>
-      </main>
-    </div>
-  );
+    );
 }
