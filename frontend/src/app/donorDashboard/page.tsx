@@ -144,7 +144,7 @@ export default function donationCenterDashboard() {
   function MapComponent() {
     return (
       <div style={{justifyContent:"center",alignItems:"center",display:"flex"}}>
-        <MapContainer id="map" center={[model.center_lat, model.center_long]} zoom={model.zoom} style={{ height: '500px', width: '70%', overflow: 'hidden'}}>
+        <MapContainer id="map" center={[model.center_lat, model.center_long]} zoom={model.zoom} style={{ height: '500px', width: '70%', overflow: 'hidden', outline: 'solid'}}>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -260,6 +260,7 @@ export default function donationCenterDashboard() {
             <p id="error"></p>
           </div>
         </div>
+        <br/>
       </main>
     </div>
   );
