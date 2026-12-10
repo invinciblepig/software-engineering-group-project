@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useEffect, useState, useRef } from "react"
 import { Model, DonationCenter, Item, ItemDonated } from './model'
 import React from 'react'
+import { useRouter } from 'next/navigation'
 import jsPDF from 'jspdf'
 import { generatePDF } from "./pdf.jsx"
 
@@ -13,6 +14,7 @@ export default function prepareBox() {
     const [donationCenter, setdonationCenter] = useState<DonationCenter | null>(null)
     const [redraw, setRedraw] = React.useState(0)
     const hasFetched = useRef(false)
+    const router = useRouter()
 
     useEffect(() => {
         // useEffect runs twice for some reason so hasFetched is used to make sure it runs once only
@@ -24,6 +26,8 @@ export default function prepareBox() {
         if (payload) {
             setdonationCenter(JSON.parse(payload))
             sessionStorage.removeItem('prepareBoxPayload')
+        } else {
+            router.replace('/donorDashboard')
         }
         getCategoryItem()
     }, [])
@@ -130,7 +134,6 @@ export default function prepareBox() {
         )
     }
 
-
     const addInventoryItemResponse = async () => {
         if (donationCenter !== null) {
             const payload = {
@@ -165,7 +168,13 @@ export default function prepareBox() {
             Back
         </Link>
         <h1>Prepare Box</h1>
-        {donationCenter? <pre>{JSON.stringify(donationCenter, null, 2)}</pre> : <p>No data passed.</p>}
+        <div>
+            {donationCenter? <pre>{JSON.stringify(donationCenter.name, null, 2)}</pre> : <p>No Donation Center Selected</p>}
+        </div>
+        <div>
+            <p>Address:</p>
+            {donationCenter? <pre>{JSON.stringify(donationCenter.addr, null, 2)}</pre> : <p>No Donation Center Selected</p>}
+        </div>
         <div className="container">
             <div>
                 <h1>Items</h1>
