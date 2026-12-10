@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react'
 import { fetchAuthSession, signOut } from "aws-amplify/auth";
 import { invalidateSegmentCacheEntries } from "next/dist/client/components/segment-cache/cache";
 import { ProviderUserIdentifierType$ } from "@aws-sdk/client-cognito-identity-provider";
-
+import { Model, DonationCenter } from './model'
 
 
 
@@ -16,6 +16,9 @@ export default function organizationDashboard() {
     const [cat, setCats] = React.useState([])
     const [isCheckingAuth, setIsCheckingAuth] = useState(true)
     const router = useRouter()
+    //listLocations
+    const [model, setModel] = React.useState(new Model())
+    const [redraw, setRedraw] = React.useState(0)
 
     const checkSession = async () => {
         try {
@@ -208,16 +211,47 @@ export default function organizationDashboard() {
         }
     }
 
-    const donationCenters = async () => {
-          let payload = {"startEntry": 1, "endEntry": 2}
-        let response = await fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/listdc",
-      {
+    /**
+     * Pagination for donation centers
+     * @param paginate if -1, reduce page number, if 1, increase page number, if 0, stay the same
+     */
+    const listDonationCenters = async (paginate: number) => {
+        if (paginate == -1 && model.current_page != 0) {
+            model.current_page--
+        } else if (paginate == 1 && model.donation_centers.length > 0) {
+            model.current_page++
+        }
+        document.getElementById("page")!.textContent = "Page " + model.current_page
+
+        let val = await listResponse(model.current_page * model.page_length + 1, model.current_page * model.page_length + model.page_length)
+        let result = await val.json()
+        model.donation_centers = []
+        try {
+            for (const c of result.body.DonationCenters) {
+                model.donation_centers.push(new DonationCenter(c.dcID, c.username, c.address, c.latitude, c.longitude))
+            }
+            if (model.donation_centers.length == 0) {
+                document.getElementById("error")!.textContent = "No more donation centers to list"
+            } else {
+                document.getElementById("error")!.textContent = ""
+            }
+        } catch (error) {
+            document.getElementById("error")!.textContent = JSON.stringify(result)
+        }
+
+        setRedraw(redraw + 1)
+    }
+
+    const listResponse = async (start:number, end:number) => {
+    let payload = {"startEntry": start, "endEntry": end}
+
+    return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/listdc",
+        {
         method: "POST",
         body: JSON.stringify(payload)
-      }).then((response) => response)
-
-      setDonationCenters(response.json())
+        }).then((response) => response)
     }
+
 
     function CategoryItemRow({ catItem }) {
         const [isInputActive, setIsInputActive] = React.useState(false);
@@ -281,44 +315,22 @@ export default function organizationDashboard() {
         )
     }
 
-    function DisplayDonationCenters() {
-        const [pageNumber, setPageNumber] = React.useState(0)
-        const [donationCenters, setDonationCenters] = React.useState([])
-
-        function DonationCenterRow(donationCenter) {
-            return(
-                <tr>
-                    <td>{donationCenter.username}</td>
-                    <td>{donationCenter.address}</td>
-                    <td>{donationCenter.totalItems}</td>
-                    <td>{donationCenter.totalInventory}</td>
-                </tr>
-            )
-        }
-        
-        return (
-            <div>
-                <h2>Donation Centers</h2>
-                <button>back</button><button>forward</button>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Donation Center Name</th>
-                        <th>Address</th>
-                        <th>Total Items</th>
-                        <th>Total $$</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {donationCenters.map(donationCenter =>
-                        <DonationCenterRow donationCenter = {donationCenter}/>
-                    )}
-                </tbody>
-            </table>
+    function DisplayList() {
+      return (
+        model.donation_centers.map(c => 
+          <div key={c.dcid}>
+            <hr/>
+            <div style={{paddingLeft:"10px",paddingRight:"10px",paddingTop:"10px",paddingBottom:"10px"}}>
+              <h3>{c.name}</h3>
+              <p>unique dcID: {c.dcid}</p>
+              <p>address: {c.addr}</p>
+              <p>lat: {c.lat}, long: {c.long}</p>
             </div>
-
+          </div>
         )
+      )
     }
+
 
     React.useEffect(() => { categories(); }, []);
     React.useEffect(() => { categoryItems(); }, []);
@@ -422,8 +434,22 @@ export default function organizationDashboard() {
                         </div>
                     )
                 }
-
-                <DisplayDonationCenters/>
+                <p id="categories"></p>
+                {/* list locations */}
+                <div className={styles.categorydiv}>
+                    <div style={{width:"100%"}}>
+                        <br/>
+                        <h2 id="listTitle" style={{justifyContent:"center",alignItems:"center",display:"flex"}}>Donation Centers</h2>
+                        <div style={{justifyContent:"center",alignItems:"center",display:"flex"}}>
+                            <button className="paginateDown" onClick={() => listDonationCenters(-1)}>←</button>&nbsp;
+                            <button id="page" className="button" onClick={() => listDonationCenters(0)}>Page 0</button>&nbsp;
+                            <button className="paginateUp" onClick={() => listDonationCenters(1)}>→</button>
+                        </div>
+                        <br/>
+                        <DisplayList/>
+                        <p id="error"></p>
+                    </div>
+                </div>
             </main>
         </div>
     );
