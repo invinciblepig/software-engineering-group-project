@@ -5,7 +5,6 @@ import Link from "next/link";
 import React from 'react'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Cookies from 'js-cookie'
 import { fetchAuthSession } from "aws-amplify/auth";
 
 export default function donationCenterDashboard() {
