@@ -64,6 +64,9 @@ export class BackendStack extends cdk.Stack {
 
     const mapDCResource = donationResource.addResource('mapdc')
     const searchDCResource = donationResource.addResource('searchdc')
+    const removeWLIResource = donationResource.addResource('removewli')
+    const addInventoryItemResource = donationResource.addResource('addinvitem')
+
 
     // https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/aws-apigateway/README.md
     const integration_parameters = { 
@@ -360,6 +363,43 @@ export class BackendStack extends cdk.Stack {
     })
 
     searchDCResource.addMethod('POST', new apigw.LambdaIntegration(searchDonationCenters_fn, integration_parameters), response_parameters)
+
+    // Add a POST method to the '/donation/removewli' resource
+    const removeWishlistItem_fn = new lambdaNodejs.NodejsFunction(this, 'RemoveWishlistItem', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'removewli.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, 'removeWishlistItem')),
+      vpc: vpc,                                                             // Reference the VPC defined above
+      environment: {
+          // Define your environment variables here
+          RDS_USER: process.env.RDS_USER!,
+          RDS_PASSWORD: process.env.RDS_PASSWORD!,
+          RDS_DATABASE: process.env.RDS_DATABASE!,
+          RDS_HOST: process.env.RDS_HOST!
+        },
+      securityGroups: [securityGroup],                                      // Associate the security group
+      timeout: Duration.seconds(3),                                         // Example timeout, adjust as needed
+    })
+
+    removeWLIResource.addMethod('POST', new apigw.LambdaIntegration(removeWishlistItem_fn, integration_parameters), response_parameters)
+
+    // Add a POST method to the '/donation/addinvitem' resource
+    const addInventoryItem_fn = new lambdaNodejs.NodejsFunction(this, 'AddInventoryItem', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'addinvitem.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, 'addInventoryItem')),
+      vpc: vpc,                                                             // Reference the VPC defined above
+      environment: {
+          // Define your environment variables here
+          RDS_USER: process.env.RDS_USER!,
+          RDS_PASSWORD: process.env.RDS_PASSWORD!,
+          RDS_DATABASE: process.env.RDS_DATABASE!,
+          RDS_HOST: process.env.RDS_HOST!
+        },
+      securityGroups: [securityGroup],                                      // Associate the security group
+      timeout: Duration.seconds(3),                                         // Example timeout, adjust as needed
+    })
+
+    addInventoryItemResource.addMethod('POST', new apigw.LambdaIntegration(addInventoryItem_fn, integration_parameters), response_parameters)
   }
 }
-

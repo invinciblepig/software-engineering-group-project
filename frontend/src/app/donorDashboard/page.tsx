@@ -46,7 +46,16 @@ export default function donationCenterDashboard() {
       document.getElementById("error")!.textContent = JSON.stringify(result)
     }
 
+    let allCenters = await mapResponse(0, 0, 360)
+    let allCentersResult = await allCenters.json()
+    model.donation_center_markers = []
+
+    for (const c of allCentersResult.body.DonationCenters) {
+      model.donation_center_markers.push(new DonationCenter(c.dcID, c.username, c.address, c.latitude, c.longitude))
+    }
+
     model.use_list = 0
+    document.getElementById("listTitle")!.textContent = "Donation Centers: All"
 
     setRedraw(redraw + 1)
   }
@@ -78,6 +87,7 @@ export default function donationCenterDashboard() {
     }
 
     model.use_list = 1
+    document.getElementById("listTitle")!.textContent = "Donation Centers: Near \"" + q + "\""
 
     setRedraw(redraw+1)
   }
@@ -109,7 +119,14 @@ export default function donationCenterDashboard() {
       document.getElementById("error")!.textContent = JSON.stringify(result)
     }
 
+    model.donation_center_markers = []
+
+    for (const c of result.body.DonationCenters) {
+      model.donation_center_markers.push(new DonationCenter(c.dcID, c.username, c.address, c.latitude, c.longitude))
+    }
+
     model.use_list = 2
+    document.getElementById("listTitle")!.textContent = "Donation Centers: Has \"" + item + "\" on wishlist"
 
     setRedraw(redraw + 1)
   }
@@ -127,7 +144,7 @@ export default function donationCenterDashboard() {
   function MapComponent() {
     return (
       <div style={{justifyContent:"center",alignItems:"center",display:"flex"}}>
-        <MapContainer id="map" center={[model.center_lat, model.center_long]} zoom={model.zoom} style={{ height: '500px', width: '70%', overflow: 'hidden'}}>
+        <MapContainer id="map" center={[model.center_lat, model.center_long]} zoom={model.zoom} style={{ height: '500px', width: '70%', overflow: 'hidden', outline: 'solid'}}>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -232,7 +249,7 @@ export default function donationCenterDashboard() {
         <div style={{justifyContent:"center",alignItems:"center",display:"flex"}}>
           <div style={{width:"70%",outline:"solid"}}>
             <br/>
-            <h2 style={{justifyContent:"center",alignItems:"center",display:"flex"}}>Donation Centers</h2>
+            <h2 id="listTitle" style={{justifyContent:"center",alignItems:"center",display:"flex"}}>Donation Centers</h2>
             <div style={{justifyContent:"center",alignItems:"center",display:"flex"}}>
               <button className="paginateDown" onClick={() => listDonationCenters(-1)}>←</button>&nbsp;
               <button id="page" className="button" onClick={() => listDonationCenters(0)}>Page 0</button>&nbsp;
@@ -243,6 +260,7 @@ export default function donationCenterDashboard() {
             <p id="error"></p>
           </div>
         </div>
+        <br/>
       </main>
     </div>
   );

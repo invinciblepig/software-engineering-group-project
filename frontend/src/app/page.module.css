@@ -9,6 +9,7 @@
   --button-secondary-hover: #f2f2f2;
   --button-secondary-border: #ebebeb;
 
+    
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -147,4 +148,52 @@ a.secondary {
   background: color-mix(in srgb, currentColor 8%, transparent);
   padding: 0.1em 0.4em;
   border-radius: 6px;
+}
+
+.categorydiv {
+  background-color: gainsboro;
+  display: flex;
+  flex-direction: column;
+  border-radius: 15px;
+  padding: 10px;
+  margin: 20px;
+  width: 500px;
+}
+
+.categorydiv button {
+  background-color: lightcyan;
+  border: 1px solid black;
+  min-width: 50px;
+}
+
+.categorydivheader {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 5px;
+}
+
+main.th {
+  font-weight: lighter;
+  text-align: center;
+  margin: auto;
+}
+
+.categorytable table {
+  text-align: center;
+  background-color: white;
+  margin: auto;
+}
+
+.categorytable input {
+  width: 100px;
+}
+
+/* .test-input--active {
+  background-color: green;
+} */
+.test-input--hidden {
+  display:none;
+  visibility: hidden;
 }

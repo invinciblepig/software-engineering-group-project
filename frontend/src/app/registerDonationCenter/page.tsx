@@ -3,16 +3,25 @@ import Image from "next/image";
 // import styles from "./page.module.css";
 import React from 'react'
 import Link from 'next/link';
-// import {signUp} from './lib/cognito.ts';
+import { GeoSearchControl, MapBoxProvider, OpenStreetMapProvider } from 'leaflet-geosearch'
 
 export default function donationCenterLogin() {
   const [redraw, setRedraw] = React.useState(0)
 
-  const registerDonationCenter = async (name: String, address: String, latitude: number, longitude: number) => {
-    let val = await response(name, address, longitude, latitude)
-    let result = await val.json()
-    document.getElementById("response")!.textContent = result.body
+  interface Cords {
+    long: number
+    lat: number
+  }
 
+  const registerDonationCenter = async (name: string, address: string) => {
+    try {
+      const cords: Cords = await verifyValidRegister(name, address)
+      let val = await response(name, address, cords.long, cords.lat)
+      let result = await val.json()
+      document.getElementById("response")!.textContent = result.body
+    } catch (error) {
+      console.log(error)
+    }
     // setRedraw(redraw+1) 
   }
 
@@ -29,18 +38,23 @@ export default function donationCenterLogin() {
       }).then((response) => response)
   }
 
-  // const verifyValidRegister = (name: String, address: String) => {
-
-  // }
-
-  // const registerThroughCognito = async (name: String) => {
-  //   try {
-  //     await signUp(email, password, name)
-  //     return { success: true, message: 'Check your email for a verification code' }
-  //   } catch (error: any) {
-  //     return { error: error.message || 'Registration failed' };
-  //   }
-  // }
+  const verifyValidRegister = async (name: string, address: string) => {
+    try {
+      const provider = new OpenStreetMapProvider()
+      const center = await provider.search({ query: address })
+      if ((center[0].y !== null) && (center[0].x !== null)) {
+        const value: Cords = {
+          long: center[0].x,
+          lat: center[0].y
+        }
+        return value
+      } else {
+        throw new Error("invalid address")
+      }
+    } catch (error) {
+      return error
+    }
+  }
 
   return (
     <main>
@@ -61,18 +75,9 @@ export default function donationCenterLogin() {
       </div>
 
       <div>
-        <input type="text" id="latitudeText" placeholder="Enter Latitude"></input>
-      </div>
-
-      <div>
-        <input type="text" id="longitudeText" placeholder="Enter Longitude"></input>
-      </div>
-      <div>
         <button className="button" onClick={() => registerDonationCenter(
           (document.getElementById("usernameText") as HTMLInputElement).value,
           (document.getElementById("addressText") as HTMLInputElement).value,
-          parseInt((document.getElementById("latitudeText") as HTMLInputElement).value, 10),
-          parseInt((document.getElementById("longitudeText") as HTMLInputElement).value, 10)
         )}>Register</button>
       </div>
 
