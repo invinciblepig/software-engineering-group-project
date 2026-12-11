@@ -1,4 +1,3 @@
-import { config } from './config.mjs'
 import mysql from 'mysql2'
 
 export const handler = async (event) => {
@@ -6,11 +5,11 @@ export const handler = async (event) => {
   let code
 
   var pool = mysql.createPool({
-    host: config.host,
-    user: config.user,
-    password: config.password,
-    database: config.database
-  })
+    host: process.env.RDS_HOST,
+    user: process.env.RDS_USER,
+    password: process.env.RDS_PASSWORD,
+    database: process.env.RDS_DATABASE
+})
 
   let CheckValidDCID = (id) => {
     return new Promise((resolve, reject) => {
