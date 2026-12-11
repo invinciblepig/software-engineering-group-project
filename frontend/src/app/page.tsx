@@ -6,8 +6,8 @@ import bigfloppatounge from './bigfloppatounge.png'
 export default function Home() {
   return (
     <div className={styles.page}>
-      <img src="/bigfloppatounge.png" alt="Logo" />
       <main className={styles.main}>
+        <img src="/bigfloppatounge.png" alt="Logo" />
         <Link href="/donationCenterDashboard">
         Donation Center Dashboard
         </Link>

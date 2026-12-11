@@ -9,8 +9,17 @@ import { fetchAuthSession, signOut } from "aws-amplify/auth";
 import { invalidateSegmentCacheEntries } from "next/dist/client/components/segment-cache/cache";
 import { ProviderUserIdentifierType$ } from "@aws-sdk/client-cognito-identity-provider";
 import { Model, DonationCenter } from './model'
+import Papa from 'papaparse'
 
-
+interface CategoryItem {
+    itemID: number;
+    name: string;
+    lowDollar: number;
+    lowCent: number;
+    highDollar: number;
+    highCent: number;
+    catName: string
+}
 
 export default function organizationDashboard() {
     const [cat, setCats] = React.useState([])
@@ -56,7 +65,6 @@ export default function organizationDashboard() {
             "maximumPrice": ""
         }
     ])
-
 
     const updateCategoryItem = (id, field, newVal) => {
         setNewCategoryItems(prevItems =>
@@ -124,8 +132,21 @@ export default function organizationDashboard() {
         }
     }
 
-    const addCategoryItem = () => {
-        setNewCategoryItems(prevItems => [
+    const addCategoryItem = (categoryItem?) => {
+        setNewCategoryItems(prevItems => {
+            
+            if(categoryItem) {
+               return [
+                ...prevItems,
+                {
+                    "id": crypto.randomUUID(),
+                    "name": categoryItem.name,
+                    "minimumPrice": categoryItem.minimumPrice,
+                    "maximumPrice": categoryItem.maximumPrice
+                }]
+            } 
+            
+             return [
             ...prevItems,
             {
                 "id": crypto.randomUUID(),
@@ -133,7 +154,7 @@ export default function organizationDashboard() {
                 "minimumPrice": "",
                 "maximumPrice": ""
             }]
-        )
+    })
 
     }
 
@@ -176,9 +197,6 @@ export default function organizationDashboard() {
     }
 
     const testSubmitFunction = async (formData) => {
-        // let categoryItemNames = formData.getAll("categoryItemName")
-        // let categoryItemLowPrice = formData.getAll("minimumPrice")
-        // let categoryItemHighPrice = formData.getAll("maximumPrice")
         let categoryName = formData.get("categorySelect")
         console.log("Category Name is: " + categoryName)
         let payload = {
@@ -244,6 +262,19 @@ export default function organizationDashboard() {
 
         setRedraw(redraw + 1)
     }
+    
+    const uploadFromFile = (event) => {
+        let uploadedFile = event.target.files[0]
+        Papa.parse(uploadedFile, {
+            complete: (result) => {
+                for(const row of result.data) {
+                    addCategoryItem(row)
+                }
+            },
+            header: true,
+            skipEmptyLines: true
+        })
+    }
 
     const listResponse = async (start:number, end:number) => {
     let payload = {"startEntry": start, "endEntry": end}
@@ -299,23 +330,21 @@ export default function organizationDashboard() {
         }
         return (
             <tr>
-                {/* <form> */}
                 <td><p className={styles[`test-input--${!isInputActive ? "active" : "hidden"}`]} style={{ textOverflow: 'ellipsis', whiteSpace: 'noWrap', overflow: 'hidden', width: '150px' }}>{catItem.name}</p>
                     <span><input type="text" min="0.00" step="0.01" className={styles[`test-input--${isInputActive ? "active" : "hidden"}`]} value={currentCategoryItemEdit.name} onChange={(e) => updateCategoryItemEdit("name", e.target.value)}></input></span>
                 </td>
                 <td><span className={styles[`test-input--${!isInputActive ? "active" : "hidden"}`]}>${(currentCategoryItemEdit.lowDollar + (currentCategoryItemEdit.lowCent / 100)).toFixed(2)}</span>
-                    <span><input type="number" min="0.00" step="0.01" value={(currentCategoryItemEdit.lowDollar + (currentCategoryItemEdit.lowCent / 100))} className={styles[`test-input--${isInputActive ? "active" : "hidden"}`]} onChange={(e) => updateCategoryItemEdit("minimumPrice", e.target.value)}></input></span>
+                    <span><input type="number" min="0.00" step="0.01" value={(currentCategoryItemEdit.lowDollar + (currentCategoryItemEdit.lowCent / 100))} className={styles[`test-input--${isInputActive ? "active" : "hidden"}`]} onChange={(e) => updateCategoryItemEdit("minimumPrice", e.target.value)} onKeyDown={(event) => {if(event.key === 'e' || event.key === 'E') event.preventDefault()}} ></input></span>
                 </td>
                 <td><span className={styles[`test-input--${!isInputActive ? "active" : "hidden"}`]}>${(catItem.highDollar + (catItem.highCent / 100)).toFixed(2)}</span>
-                    <span><input type="number" min="0.00" step="0.01" value={(currentCategoryItemEdit.highDollar + (currentCategoryItemEdit.highCent / 100))} className={styles[`test-input--${isInputActive ? "active" : "hidden"}`]} onChange={(e) => updateCategoryItemEdit("maximumPrice", e.target.value)}></input></span>
+                    <span><input type="number" min="0.00" step="0.01" value={(currentCategoryItemEdit.highDollar + (currentCategoryItemEdit.highCent / 100))} className={styles[`test-input--${isInputActive ? "active" : "hidden"}`]} onChange={(e) => updateCategoryItemEdit("maximumPrice", e.target.value)} onKeyDown={(event) => {if(event.key === 'e' || event.key === 'E') event.preventDefault()}}></input></span>
                 </td>
                 <td><div>
                     {!isInputActive && <button type="button" onClick={() => setIsInputActive(true)} >&#9998;</button>}
                     {!isInputActive && <button type="button" onClick={() => removeCategoryItem(catItem.itemID)}>&#128465;</button>}
-                    {isInputActive && <button type="submit" onClick={() => editCategoryItem(catItem, currentCategoryItemEdit)}>&#10003;</button>}
+                    {isInputActive && <button type="submit" formAction={() => editCategoryItem(catItem, currentCategoryItemEdit)}>&#10003;</button>}
                     {isInputActive && <button type="button" onClick={() => cancelEdit()}>&#88;</button>}
                 </div></td>
-                {/* </form> */}
             </tr>
         )
     }
@@ -340,9 +369,8 @@ export default function organizationDashboard() {
     React.useEffect(() => { categories(); }, []);
     React.useEffect(() => { categoryItems(); }, []);
 
-
     if (isCheckingAuth) {
-        return <div>Loading dashboard...</div>
+        return <div className={styles.loadingScreen}>Loading dashboard...</div>
     }
 
     return (
@@ -363,13 +391,14 @@ export default function organizationDashboard() {
         </button>
             <main className={styles.main}>
                 <h1>Organization  Dashboard</h1>
-                <div id="catItemsUpload">
+                <div id="catItemsUpload" className={styles.catItemsUpload}>
                     <form action={testSubmitFunction}>
-                        <label>Bulk Upload: </label>
-                        <button id="newCatItem" type="button" onClick={() => addCategoryItem()} formNoValidate>Make New Category Item</button>
+                        <label>Upload from file:</label><input type="file" accept=".csv" onChange={uploadFromFile}></input>
+                         <button id="newCatItem" type="button" onClick={() => addCategoryItem()} formNoValidate>Make New Category Item</button>
                         <button type="submit">Upload Item(s)</button>
-                        <label>Upload to Category:</label>
-                        <select name="categorySelect">
+                        <label>Category: </label>
+                        <select name="categorySelect" required>
+                            <option value="" disabled selected>Choose Category</option>
                             {
                                 cat.map(category =>
                                     <option name={category.name}>{category.name}</option>
@@ -382,6 +411,7 @@ export default function organizationDashboard() {
                                     <th>Name</th>
                                     <th>Low Price</th>
                                     <th>High Price</th>
+                                    <th className = {styles.actionCol}></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -389,8 +419,8 @@ export default function organizationDashboard() {
                                     newCategoryItems.map(item => (
                                         <tr key={item.id}>
                                             <td><input id="catItemName" type="text" placeholder="category item name" value={item.name} required onChange={e => updateCategoryItem(item.id, "name", e.target.value)} /></td>
-                                            <td><input id="catItemMin" type="number" min="0.00" step="0.01" placeholder="minimum price" value={item.minimumPrice} required onChange={e => updateCategoryItem(item.id, "minimumPrice", e.target.value)} /></td>
-                                            <td><input id="catItemMax" type="number" min="0.00" step="0.01" placeholder="maximum price" value={item.maximumPrice} required onChange={e => updateCategoryItem(item.id, "maximumPrice", e.target.value)} /></td>
+                                            <td><input id="catItemMin" type="number" min="0.00" step="0.01" placeholder="minimum price" value={item.minimumPrice} required onChange={e => updateCategoryItem(item.id, "minimumPrice", e.target.value)} onKeyDown={(event) => {if(event.key === 'e' || event.key === 'E') event.preventDefault()}} /></td>
+                                            <td><input id="catItemMax" type="number" min="0.00" step="0.01" placeholder="maximum price" value={item.maximumPrice} required onChange={e => updateCategoryItem(item.id, "maximumPrice", e.target.value)} onKeyDown={(event) => {if(event.key === 'e' || event.key === 'E') event.preventDefault()}}/></td>
                                             <td>
                                                 <button type="button" onClick={() => removeCategoryItemFromUpload(item.id)}>&#128465;</button>
                                             </td>
@@ -406,9 +436,6 @@ export default function organizationDashboard() {
                     <label><b>Category Name: </b></label><input name="catName" minLength="1" type="text" required /><button className="button" id="addCatButton" type="submit" formAction={addCategory} >Add Category</button>
                 </form>
 
-
-                <p> List of Categories: </p>
-
                 {
                     cat.map(category =>
 
@@ -418,10 +445,11 @@ export default function organizationDashboard() {
                                 <button type="button" onClick={() => removeCategory(category.name)}>X</button>
                             </div>
                             <div className={styles.categorytable}>
+                                <form>
                                 <table>
                                     <thead>
                                         <tr>
-                                            <th>Category Item Name</th>
+                                            <th>Cat. Item Name</th>
                                             <th>Min Price</th>
                                             <th>Max Price</th>
                                         </tr>
@@ -432,6 +460,7 @@ export default function organizationDashboard() {
                                         ))}
                                     </tbody>
                                 </table>
+                                </form>
                             </div>
                         </div>
                     )

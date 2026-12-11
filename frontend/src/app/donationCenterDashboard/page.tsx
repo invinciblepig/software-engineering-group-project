@@ -15,6 +15,8 @@ export default function donationCenterDashboard() {
   const [wishlist, setWishlist] = useState<any[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [username, setUsername] = useState("")
+  const [donationCenterID, setDonationCenterID] = useState<number | null>(null)
+  const [localToken, setLocalToken] = useState("")
   
   const [newItem, setNewItem] = useState({
     name: "",
@@ -24,13 +26,18 @@ export default function donationCenterDashboard() {
     highCent: "",
     catName: ""
   });
-  let localToken = ""
   
-  // cognito version
+  
+  useEffect(() => {
+    checkSession()
+    let payload = { "DCID" : donationCenterID, "token" : localToken }
+  }, [router])
 
   // calling show organization dashboard to recieve info
   useEffect(() => {
-    const getInventory = async () => {
+    const getInventory = async (id: number) => {
+      let payload = { "DCID" : id }
+
       try {
         
         const response = await fetch(
@@ -40,8 +47,7 @@ export default function donationCenterDashboard() {
             headers: {
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({})
-            
+            body: JSON.stringify(payload)
           }
         );
 
@@ -68,8 +74,12 @@ export default function donationCenterDashboard() {
       }
     };
 
-    getInventory();
-  }, []);
+    if (donationCenterID !== null) {
+      getInventory(donationCenterID);
+    } else {
+      setIsCheckingAuth(true)
+    }
+  }, [donationCenterID]);
 
   const addWishlistItem = async () => {
     try {
@@ -106,51 +116,32 @@ export default function donationCenterDashboard() {
       console.log("Error adding wishlist item:", error);
     }
   };
-
-  // useEffect(() => {
-  // const checkSession = async () => {
-  //   try {
-  //     const session = await fetchAuthSession()
-  //     const isLoggedIn = Boolean(session.tokens?.accessToken)
-
-  //     if (!isLoggedIn) {
-  //       router.replace('/donationCenterLogin')
-  //     } else {
-  //       setIsCheckingAuth(false)
-  //     }
-
-  //   } catch (error) {
-  //     console.error('Error fetching auth session:' + error)
-  //     router.replace('/donationCenterLogin')
-  //   }
-  // }
-
-  // checkSession()
-  // }, [router])
   
-  const checkSession = async () => {
+const checkSession = async () => {
     try {
-      localToken = localStorage.getItem('authToken')!
-      console.log(localToken)
-      if (localToken !== null) {
-        const isLoggedIn = await checkTokenResponse(localToken)
-        console.log(isLoggedIn)
-        if (isLoggedIn) {
-          setIsCheckingAuth(false)
+        const token = JSON.parse(localStorage.getItem('authToken')!)
+        if (token !== null) {
+            setLocalToken(token)
+
+            let val = await checkTokenResponse(token)
+            let result = await val.json()
+
+            if (result.statusCode === 200) {
+                setUsername(result.body.username)
+                setDonationCenterID(result.body.dcID)
+                setIsCheckingAuth(false)
+
+            } else {
+                localStorage.removeItem('authToken')
+                router.replace('/donationCenterLogin')
+            }
+        } else {
+            router.replace('/donationCenterLogin')
         }
-      } else {
-        router.replace('/donationCenterLogin')
-      }
-
     } catch (error) {
-      console.error('Error fetching auth session:' + error)
-      router.replace('/donationCenterLogin')
+        router.replace('/donationCenterLogin')
     }
-  }
-
-  useEffect(() => {
-  checkSession()
-  }, [router])
+}
 
     const logout = async () => {
         await localStorage.removeItem('authToken')
@@ -161,6 +152,7 @@ export default function donationCenterDashboard() {
   const removeDonationCenter = async (id: number, username: string) => {
     let val2 = await removeResponse(id)
     let result = await val2.json()
+
     if (id == undefined) {
       // document.getElementById("response")!.textContent = "Donation center \"" + username + "\" does not exist"
       document.getElementById("response")!.textContent = "Invalid Username"
@@ -180,26 +172,8 @@ export default function donationCenterDashboard() {
       }).then((response) => response)
   }
 
-  const loginDonationCenter = async (name: String) => {
-    let val = await loginResponse(name)
-    let result = await val.json()
-    console.log(result.body.dcID)
-    return result.body.dcID
-  }
-
-  const loginResponse = (name: String) => {
-    let payload = { "DCUsername" : name }
-    
-    return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/logindc",
-      {
-        method: "POST",
-        body: JSON.stringify(payload)
-      }).then((response) => response)
-  }
-
   const checkTokenResponse = (token: String) => {
     let payload = { "token" : token }
-    console.log(payload)
 
     return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/checkToken",
       {
@@ -237,18 +211,14 @@ export default function donationCenterDashboard() {
           Donation Center Dashboard
         </h1>
 
-        <input
-          type="text"
-          placeholder="Donation Center Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
+        <h2>
+          Logged in As: {username}
+        </h2>
         
         <button className="button" onClick={async () => removeDonationCenter(
-          (await loginDonationCenter((document.getElementById("usernameInput") as HTMLInputElement).value)),
-          (document.getElementById("usernameInput") as HTMLInputElement).value
-        )}>Remove Donation Center</button>
-        <p id="response">removed donation center will show here</p></div>
+          donationCenterID!,
+          username
+        )}>Remove Donation Center</button></div>
 
       <p id="response"></p>
 

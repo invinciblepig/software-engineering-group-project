@@ -1,5 +1,4 @@
 
-import { config } from './config.mjs'
 import mysql from 'mysql2'
 
 var pool = mysql.createPool({
