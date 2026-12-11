@@ -9,23 +9,29 @@
   --button-secondary-hover: #f2f2f2;
   --button-secondary-border: #ebebeb;
 
+  border: 1px solid black;
+
     
   display: flex;
+  width: 100%;
   flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-geist-sans);
+  /* font-family: var(--font-geist-sans); */
   background-color: var(--background);
+  margin: auto;
+  text-align: center;
 }
 
 .main {
+  border: 8px solid rgb(231, 255, 111);
   display: flex;
+  margin: auto;
   flex: 1;
   width: 100%;
-  max-width: 800px;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   background-color: var(--foreground);
   padding: 120px 60px;
@@ -142,47 +148,33 @@ a.secondary {
   }
 }
 
+/* @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap'); */
+
 .code {
-  font-family: var(--font-geist-mono);
+  /* font-family: var(--font-geist-mono); */
   font-size: 0.9em;
   background: color-mix(in srgb, currentColor 8%, transparent);
   padding: 0.1em 0.4em;
   border-radius: 6px;
 }
 
-.categorydiv {
-  background-color: gainsboro;
+.loadingScreen{
+  position: fixed;
+  inset: 0;
   display: flex;
-  flex-direction: column;
-  border-radius: 15px;
-  padding: 10px;
-  margin: 20px;
-  width: 500px;
-}
-
-.categorydiv button {
-  background-color: lightcyan;
-  border: 1px solid black;
-  min-width: 50px;
-}
-
-.categorydivheader {
-  display: flex;
-  flex-wrap: wrap;
-  flex-direction: row;
-  justify-content: space-between;
-  padding: 5px;
-}
-
-main.th {
-  font-weight: lighter;
+  justify-content: center;
+  align-items: center;
+  margin: "auto"; 
+  font-size: 20px; 
   text-align: center;
-  margin: auto;
+}
+.catItemsUpload {
+  background-color: #D9D9D9;
+  padding: 15px;
 }
 
 .categorytable table {
   text-align: center;
-  background-color: white;
   margin: auto;
 }
 
@@ -190,10 +182,28 @@ main.th {
   width: 100px;
 }
 
-/* .test-input--active {
-  background-color: green;
-} */
 .test-input--hidden {
   display:none;
   visibility: hidden;
+}
+
+.categorydivheader {
+  font-weight: bold;
+  font-size: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 5px;
+}
+
+.categorydiv {
+  font-style: "Inter";
+  background-color: gainsboro;
+  display: flex;
+  flex-direction: column;
+  border-radius: 15px;
+  padding: 10px;
+  margin: 20px;
+  width: 500px;
 }
