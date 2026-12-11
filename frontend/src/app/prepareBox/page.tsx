@@ -15,6 +15,7 @@ export default function prepareBox() {
     const [redraw, setRedraw] = React.useState(0)
     const hasFetched = useRef(false)
     const router = useRouter()
+    const [completedBox, setcompletedBox] = useState(false)
 
     useEffect(() => {
         // useEffect runs twice for some reason so hasFetched is used to make sure it runs once only
@@ -165,11 +166,18 @@ export default function prepareBox() {
                 donationCenterName: donationCenter.name,
                 box: model.box
             }
-        generatePDF(data)
+        await generatePDF(data)
         }
-
+        setcompletedBox(true)
     }
-
+    if (completedBox) {
+        return (
+            <div>
+                <Link href="/" className="button">Back to Main Page</Link>
+                <div>Thank you for your donation!</div>
+            </div>
+        )
+    }
     return (
     <main>
         <style>

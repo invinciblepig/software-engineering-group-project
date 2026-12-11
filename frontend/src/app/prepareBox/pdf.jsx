@@ -2,7 +2,7 @@ import jsPDF from "jspdf"
 import { autoTable } from "jspdf-autotable"
 
 export const generatePDF = (data) => {
-    const fileName = `Receipt-${data.inventoryID}`
+    const fileName = `Receipt - ${data.donationCenterName}`
     const doc = new jsPDF("p", "pt", "a4")
 
   
