@@ -12,7 +12,7 @@ export default function donationCenterDashboard() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true)
   const router = useRouter()
   const [inventory, setInventory] = useState<any[]>([]);
-  const [wishlist, setWishlist] = useState<any[]>(["", "", ""]);
+  const [wishlist, setWishlist] = useState<any[]>([]);
   const [username, setUsername] = useState("")
   let localToken = ""
   
@@ -22,35 +22,40 @@ export default function donationCenterDashboard() {
   useEffect(() => {
     const getInventory = async () => {
       try {
-        const response = await fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/showDonationCenterDashboard", {
-          method: "POST"
-        });
+        const response = await fetch(
+          "https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/showDonationCenterDashboard",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({})
+          }
+        );
+
         const data = await response.json();
+        console.log("FULL API RESPONSE:", data);
 
         const items = typeof data.body === "string"
           ? JSON.parse(data.body)
           : data.body ?? data;
 
-        setInventory(items);
-        console.log("This is inventory:" + inventory)
+        console.log("PARSED ITEMS:", items);
+
+        setInventory(items.inventory ?? []);
+        setWishlist(items.wishlist ?? []);
+
       } catch (error) {
-        console.log("meow")
-        console.log(error);
+        console.log("ERROR GETTING INVENTORY:", error);
       }
     };
 
     getInventory();
-    setRedraw(redraw + 1)
   }, []);
 
   // Add wishlist row
   const addItem = () => {
     setWishlist([...wishlist, ""]);
-  };
-
-  // Remove wishlist row
-  const removeItem = (index: number) => {
-    setWishlist(wishlist.filter((_, i) => i !== index));
   };
 
   // useEffect(() => {
@@ -282,58 +287,36 @@ export default function donationCenterDashboard() {
             <p>Category</p>
           </div>
 
-          {wishlist.map((selected, index) => {
-            const item = inventory.find(
-              i => String(i.itemID) === selected
-            );
-
+          {wishlist.map((item, index) => {
             return (
               <div key={index} style={{
-                display: "flex",
-                gap: "5px",
-                alignItems: "center",
-                backgroundColor: "#a09d9d",
-                padding: "10px",
-                marginBottom: "10px"
-              }}>
-                
-                <input id="wishlistItemName" type="string" placeholder="enter name" />
-                <select
-                  value={selected}
-                  onChange={e => {
-                    let updated = [...wishlist];
-                    updated[index] = e.target.value;
-                    setWishlist(updated);
-                  }}
-                  style={{ width: "32%", padding: "10px" }}
-                >
-                  <option value="">Select Item...</option>
-                  {inventory.map(i => (
-                    <option key={i.itemID} value={i.itemID}>
-                      {i.itemName}
-                    </option>
-                  ))}
-                </select>
+              display: "flex",
+              justifyContent: "space-around",
+              alignItems: "center",
+              backgroundColor: "#a09d9d",
+              padding: "10px",
+              marginBottom: "10px"
+            }}>
 
-                <b style={{ width: "20%", textAlign: "center" }}>
-                  ${item?.lowPrice ?? "0.00"}
-                </b>
+              <b style={{ width: "25%", textAlign: "center" }}>
+                {item.name}
+              </b>
 
-                <b style={{ width: "20%", textAlign: "center" }}>
-                  ${item?.highPrice ?? "0.00"}
-                </b>
+              <b style={{ width: "20%", textAlign: "center" }}>
+                ${Number(item.lowDollar).toFixed(0)}.{String(item.lowCent).padStart(2, "0")}
+              </b>
 
-                <b style={{ width: "20%", textAlign: "center" }}>
-                  {item?.category ?? "N/A"}
-                </b>
+              <b style={{ width: "20%", textAlign: "center" }}>
+                ${Number(item.highDollar).toFixed(0)}.{String(item.highCent).padStart(2, "0")}
+              </b>
 
-                <button onClick={() => removeItem(index)}>
-                  X
-                </button>
+              <b style={{ width: "20%", textAlign: "center" }}>
+                {item.catName ?? "N/A"}
+              </b>
 
-              </div>
-            );
-          })}
+            </div>
+          );
+        })}
 
         </div>
 
