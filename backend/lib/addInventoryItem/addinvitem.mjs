@@ -12,7 +12,20 @@ export const handler = async (event) => {
   let result
   let code
 
-  let addToInventory = async (itemID, inventoryID, dollar, cent) => {
+  let getInventoryID = async (dcID) => {
+    return new Promise((resolve, reject) => {
+      pool.query('SELECT inventoryID FROM inventories WHERE dcID = ?',
+        [event.dcID], (error, results) => {
+          if (error) { return reject(error.sqlMessage) }
+          console.log(results[0].inventoryID)
+          return resolve(results[0].inventoryID)
+        }
+      )
+    })
+  }
+
+  let addToInventory = async (itemID, dcID, dollar, cent) => {
+    let inventoryID = await getInventoryID(dcID)
     return new Promise((resolve, reject) => {
       pool.query(
         `INSERT INTO inventoryItems (itemID, inventoryID, priceDollar, priceCent) VALUES (?, ?, ?, ?)`, 
