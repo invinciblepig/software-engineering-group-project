@@ -81,6 +81,10 @@ export default function prepareBox() {
         setRedraw(redraw + 1)
     }
 
+    const formatPrice = (dollar: number, cent: number) => {
+        return `$${dollar}.${String(cent).padStart(2, "0")}`
+    }
+
     function DisplayList() {
         return (
             model.categoryItems.map(c => 
@@ -88,8 +92,8 @@ export default function prepareBox() {
                     <hr/>
                     <div style={{paddingLeft:"10px",paddingRight:"10px",paddingTop:"10px",paddingBottom:"10px"}}>
                     <h3>{c.name}</h3>
-                    <p>Low Price: ${c.lowDollar}.{c.lowCent}</p>
-                    <p>High Price: ${c.highDollar}.{c.highCent}</p>
+                    <p>Low Price: {formatPrice(c.lowDollar, c.lowCent)}</p>
+                    <p>High Price: {formatPrice(c.highDollar, c.highCent)}</p>
                     <p>Category: {c.catName}</p>
                     <button className="donate" onClick={() => addItem(c)}>Add Item</button>
                     </div>
@@ -104,8 +108,8 @@ export default function prepareBox() {
                 <div key={c.itemBoxID}>
                     <div style={{paddingLeft:"10px",paddingRight:"10px",paddingTop:"10px",paddingBottom:"10px"}}>
                     <h3>{c.item.name}</h3>
-                    <p>Low Price: ${c.item.lowDollar}.{c.item.lowCent}</p>
-                    <p>High Price: ${c.item.highDollar}.{c.item.highCent}</p>
+                    <p>Low Price: {formatPrice(c.item.lowDollar, c.item.lowCent)}</p>
+                    <p>High Price: {formatPrice(c.item.highDollar, c.item.highCent)}</p>
                     <p>Category: {c.item.catName}</p>
                     <div>
                         <p>Donation Price: </p>
@@ -137,10 +141,10 @@ export default function prepareBox() {
     const addInventoryItemResponse = async () => {
         if (donationCenter !== null) {
             const payload = {
-                inventoryID: donationCenter.dcid,
+                dcID: donationCenter.dcid,
                 box: model.box
             }
-            console.log(JSON.stringify(payload))
+            // console.log(JSON.stringify(payload))
             return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/addinvitem",
             {
                 method: "POST",
@@ -155,8 +159,15 @@ export default function prepareBox() {
         let val = await addInventoryItemResponse()
         let result = await val.json()
         console.log(result)
-        generatePDF(JSON.stringify(model.box))
-        // generatePDF(model.box)
+
+        if (donationCenter !== null) {
+            const data = {
+                donationCenterName: donationCenter.name,
+                box: model.box
+            }
+        generatePDF(data)
+        }
+
     }
 
     return (
