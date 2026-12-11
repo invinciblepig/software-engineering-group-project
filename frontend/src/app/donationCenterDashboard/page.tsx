@@ -172,6 +172,13 @@ export default function donationCenterDashboard() {
           Back To Donor Page
         </Link>
 
+        <button 
+          type="button" 
+          onClick={logout} 
+          >
+          Log Out
+        </button>
+
         <h1 style={{ fontSize: "52px", fontWeight: "400" }}>
           Donation Center Dashboard
         </h1>

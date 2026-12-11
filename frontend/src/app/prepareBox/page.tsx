@@ -156,6 +156,7 @@ export default function prepareBox() {
         let result = await val.json()
         console.log(result)
         generatePDF(JSON.stringify(model.box))
+        // generatePDF(model.box)
     }
 
     return (

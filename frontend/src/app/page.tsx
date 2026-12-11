@@ -1,10 +1,12 @@
 import Image from "next/image";
 import styles from "./page.module.css";
 import Link from "next/link";
+import bigfloppatounge from './bigfloppatounge.png'
 
 export default function Home() {
   return (
     <div className={styles.page}>
+      <img src="/bigfloppatounge.png" alt="Logo" />
       <main className={styles.main}>
         <Link href="/donationCenterDashboard">
         Donation Center Dashboard
