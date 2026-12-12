@@ -14,7 +14,7 @@ export const handler = async (event) => {
       : event.body;
 
     const { itemID } = body;
-    DCID = 21
+    const DCID = 21 //QUANG
 
     // Find the donation center's wishlist
     const [wishlists] = await pool.query(
