@@ -1,0 +1,9 @@
+{
+  "name": "changePassword",
+  "version": "1.0.0",
+  "description": "changes your password in the Cognito database",
+  "main": "changePassword.mjs",
+    "dependencies": {
+        "mysql2": "^3.24.6"
+    }
+}

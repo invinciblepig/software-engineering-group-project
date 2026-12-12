@@ -1,11 +1,21 @@
+import { config } from './config.mjs'
+import mysql from 'mysql2'
 import { CognitoIdentityProviderClient, ChangePasswordCommand } from "@aws-sdk/client-cognito-identity-provider";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
+
 
 const verifier = CognitoJwtVerifier.create({
     userPoolId: "us-east-2_hDkN8s0pL",
     tokenUse: "access",
-    clientId: "YOUR_NEW_CLIENT_ID"
+    clientId: "2tsek9m5tcjb8rh57144aivfiv"
 });
+
+var pool = mysql.createPool({
+  host: config.host,
+  user: config.user,
+  password: config.password,
+  database: config.database
+})
 
 const cognito = new CognitoIdentityProviderClient({
   region: "us-east-2"
@@ -13,32 +23,28 @@ const cognito = new CognitoIdentityProviderClient({
 
 export const handler = async (event) => {
   // check if token valid
+  let accessToken;
   try {
-    const authorization = event.headers?.authorization;
+    const authorization = event.headers?.authorization || event.headers?.Authorization;
 
     if (!authorization?.startsWith("Bearer ")) {
         throw new Error("Missing token");
     }
 
-    const token = authorization.substring(7);
-    const payload = await verifier.verify(token);
-
-    return {
-        valid: true,
-    };
-
+    accessToken = authorization.substring(7);
+    
   } catch (error) {
     return {
-        valid: false
-    };
-  }
+      statusCode: 400,
+      body: JSON.stringify({
+        message: "Unable to change password. Check your current password and new password requirements."
+      })
+  }}
    
   try {
     const body = JSON.parse(event.body || "{}");
     const currentPassword = body.currentPassword;
     const newPassword = body.newPassword;
-
-  const authorization = event.headers?.authorization || event.headers?.Authorization;
 
   if (!currentPassword || !newPassword) {
     return {
