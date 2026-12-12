@@ -35,7 +35,7 @@ export default function donationCenterDashboard() {
       try {
         
         const response = await fetch(
-          "https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/showDonationCenterDashboard",
+          "https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/showDonationCenterDashboard",
           {
             method: "POST",
             headers: {
