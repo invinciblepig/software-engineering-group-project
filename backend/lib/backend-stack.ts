@@ -56,6 +56,8 @@ export class BackendStack extends cdk.Stack {
     const registerdcResource = donationResource.addResource('registerdc')
     const removeDCResource = donationResource.addResource('removedc')
     const listDCResource = donationResource.addResource('listdc')
+    const showDonationCenterDashboardResource = donationResource.addResource('donationCenterDashboard')
+    const addWishlistItemResource = donationResource.addResource('addWishlistItem')
 
     const addCategoryResource = donationResource.addResource('addcat')
     const removeCategoryResource = donationResource.addResource('removecat')
@@ -401,5 +403,44 @@ export class BackendStack extends cdk.Stack {
     })
 
     addInventoryItemResource.addMethod('POST', new apigw.LambdaIntegration(addInventoryItem_fn, integration_parameters), response_parameters)
+
+    // Add a POST method to the '/donation/donationCenterDashboard' resource
+    const showDonationCenterDashboard_fn = new lambdaNodejs.NodejsFunction(this, 'ShowDonationCenterDashboard', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'donationCenterDashboard.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, 'showDonationCenterDashboard')),
+      vpc: vpc,                                                             // Reference the VPC defined above
+      environment: {
+          // Define your environment variables here
+          RDS_USER: process.env.RDS_USER!,
+          RDS_PASSWORD: process.env.RDS_PASSWORD!,
+          RDS_DATABASE: process.env.RDS_DATABASE!,
+          RDS_HOST: process.env.RDS_HOST!
+        },
+      securityGroups: [securityGroup],                                      // Associate the security group
+      timeout: Duration.seconds(3),                                         // Example timeout, adjust as needed
+    })
+
+    showDonationCenterDashboardResource.addMethod('POST', new apigw.LambdaIntegration(showDonationCenterDashboard_fn, integration_parameters), response_parameters)
+
+    // Add a POST method to the '/donation/addWishlistItem' resource
+    const addWishlistItem_fn = new lambdaNodejs.NodejsFunction(this, 'addWishlistItem', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'addWishlistItem.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, 'addWishlistItem')),
+      vpc: vpc,                                                             // Reference the VPC defined above
+      environment: {
+          // Define your environment variables here
+          RDS_USER: process.env.RDS_USER!,
+          RDS_PASSWORD: process.env.RDS_PASSWORD!,
+          RDS_DATABASE: process.env.RDS_DATABASE!,
+          RDS_HOST: process.env.RDS_HOST!
+        },
+      securityGroups: [securityGroup],                                      // Associate the security group
+      timeout: Duration.seconds(3),                                         // Example timeout, adjust as needed
+    })
+
+    addWishlistItemResource.addMethod('POST', new apigw.LambdaIntegration(addWishlistItem_fn, integration_parameters), response_parameters)
+
   }
 }
