@@ -18,15 +18,8 @@ export default function donationCenterDashboard() {
   const [username, setUsername] = useState("")
   const [donationCenterID, setDonationCenterID] = useState<number | null>(null)
   const [localToken, setLocalToken] = useState("")
-  
-  const [newItem, setNewItem] = useState({
-    name: "",
-    lowDollar: "",
-    lowCent: "",
-    highDollar: "",
-    highCent: "",
-    catName: ""
-  });
+  const [availableItems, setAvailableItems] = useState<any[]>([]);
+  const [selectedItemID, setSelectedItemID] = useState("");
   
   
   useEffect(() => {
@@ -54,14 +47,22 @@ export default function donationCenterDashboard() {
 
         const data = await response.json();
 
+        console.log("FULL API RESPONSE:", JSON.stringify(data, null, 2));
+
         const items = typeof data.body === "string"
           ? JSON.parse(data.body)
-         : data.body ?? data;
-          
+          : data.body ?? data;
+
+        console.log("PARSED ITEMS:", JSON.stringify(items, null, 2));
+        console.log("ITEM KEYS:", Object.keys(items));
+        console.log("AVAILABLE ITEMS:", items.availableItems);
 
         setInventory(items.inventory ?? []);
         setWishlist(items.wishlist ?? []);
-        setCategories((items.categories ?? []).map((category: any) => category.name));
+        setAvailableItems(items.availableItems ?? []);
+        setCategories(
+          (items.categories ?? []).map((category: any) => category.name)
+        );
 
       } catch (error) {
         console.log("ERROR GETTING INVENTORY:", error);
@@ -76,36 +77,43 @@ export default function donationCenterDashboard() {
   }, [donationCenterID]);
 
   const addWishlistItem = async () => {
+    if (selectedItemID === "") {
+      alert("Please select an item.");
+      return;
+    }
+
     try {
-      const response = await fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/addWishlistItem", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          ...newItem,
-          DCID: 21
-        })
-      });
+      const response = await fetch(
+        "https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/addWishlistItem",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            itemID: Number(selectedItemID),
+            DCID: donationCenterID
+          })
+        }
+      );
 
       const result = await response.json();
       console.log("Add wishlist response:", result);
 
       if (response.ok) {
-        setWishlist([...wishlist, {
-          ...newItem,
-          itemID: result.itemID
-        }]);
+        const selectedItem = availableItems.find(
+          item => Number(item.itemID) === Number(selectedItemID)
+        );
 
-        setNewItem({
-          name: "",
-          lowDollar: "",
-          lowCent: "",
-          highDollar: "",
-          highCent: "",
-          catName: ""
-        });
+        if (selectedItem) {
+          setWishlist(prev => [...prev, selectedItem]);
+        }
+
+        setSelectedItemID("");
+      } else {
+        alert(result.message ?? "Could not add item to wishlist.");
       }
+
     } catch (error) {
       console.log("Error adding wishlist item:", error);
     }
@@ -358,64 +366,62 @@ const checkSession = async () => {
           marginBottom: "10px"
         }}>
 
-          <input
-            placeholder="Item Name"
-            style={{ width: "120px" }}
-            value={newItem.name}
-            onChange={e => setNewItem({...newItem, name: e.target.value})}
-          />
-
-          <input
-            placeholder="Low $"
-            style={{ width: "50px" }}
-            type="number"
-            value={newItem.lowDollar}
-            onChange={e => setNewItem({...newItem, lowDollar: e.target.value})}
-          />
-
-          <input
-            placeholder="Low ¢"
-            style={{ width: "50px" }}
-            type="number"
-            value={newItem.lowCent}
-            onChange={e => setNewItem({...newItem, lowCent: e.target.value})}
-          />
-
-          <input
-            placeholder="High $"
-            style={{ width: "50px" }}
-            type="number"
-            value={newItem.highDollar}
-            onChange={e => setNewItem({...newItem, highDollar: e.target.value})}
-          />
-
-          <input
-            placeholder="High ¢"
-            style={{ width: "50px" }}
-            type="number"
-            value={newItem.highCent}
-            onChange={e => setNewItem({...newItem, highCent: e.target.value})}
-          />
-
+          {/* ITEM DROPDOWN */}
           <select
-            style={{ width: "120px" }}
-            value={newItem.catName}
-            onChange={e => setNewItem({...newItem, catName: e.target.value})}
+            style={{ width: "150px" }}
+            value={selectedItemID}
+            onChange={e => setSelectedItemID(e.target.value)}
           >
-          <option value="">Select Category</option>
-
-            {categories.map((category, index) => (
-            <option key={index} value={category}>
-              {category}
-            </option>
+            <option value="">Select Item</option>
+      
+            {availableItems
+              .filter(item =>
+                !wishlist.some(wish =>
+                  Number(wish.itemID) === Number(item.itemID)
+                )
+              )
+              .map(item => (
+                <option key={item.itemID} value={item.itemID}>
+                  {item.name}
+                </option>
             ))}
           </select>
+
+          {/* AUTOMATIC ITEM INFORMATION */}
+          {(() => {
+            const selectedItem = availableItems.find(
+              item => item.itemID === Number(selectedItemID)
+            );
+
+            return selectedItem ? (
+              <>
+                <b>
+                  ${Number(selectedItem.lowDollar).toFixed(0)}.
+                  {String(selectedItem.lowCent).padStart(2, "0")}
+                </b>
+
+                <b>
+                  ${Number(selectedItem.highDollar).toFixed(0)}.
+                  {String(selectedItem.highCent).padStart(2, "0")}
+                </b>
+
+                <b>{selectedItem.catName}</b>
+              </>
+            ) : (
+              <>
+                <b>Low Price</b>
+                <b>High Price</b>
+                <b>Category</b>
+              </>
+            );
+          })()}
 
           <button onClick={addWishlistItem}>
             Add
           </button>
 
         </div>
+
       </div>
 
     </div>
