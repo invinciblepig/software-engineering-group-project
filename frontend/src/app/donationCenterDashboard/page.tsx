@@ -30,6 +30,7 @@ export default function donationCenterDashboard() {
   
   useEffect(() => {
     checkSession()
+    let payload = { "DCID" : donationCenterID, "token" : localToken }
   }, [router])
 
   // calling show organization dashboard to recieve info
@@ -81,6 +82,10 @@ export default function donationCenterDashboard() {
   }, [donationCenterID]);
 
   const addWishlistItem = async () => {
+    if (Number(newItem.lowCent) < 0 || Number(newItem.highCent) < 0 || Number(newItem.lowDollar) < 0 || Number(newItem.highDollar) < 0 || Number(newItem.highCent) > 99 || Number(newItem.lowCent) > 99) {
+      alert("Prices cannot be negative, and cents must be between 0 and 99.");
+      return;
+    }
     try {
       const response = await fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/addWishlistItem", {
         method: "POST",
