@@ -390,22 +390,22 @@ const checkSession = async () => {
           {/* AUTOMATIC ITEM INFORMATION */}
           {(() => {
             const selectedItem = availableItems.find(
-              item => item.itemID === Number(selectedItemID)
+              item => Number(item.itemID) === Number(selectedItemID)
             );
 
-            return selectedItem ? (
+            return selectedItemID !== "" && selectedItem ? (
               <>
-                <b>
-                  ${Number(selectedItem.lowDollar).toFixed(0)}.
-                  {String(selectedItem.lowCent).padStart(2, "0")}
-                </b>
+              <b>
+                ${Number(selectedItem.lowDollar).toFixed(0)}.
+                {String(selectedItem.lowCent).padStart(2, "0")}
+              </b>
 
-                <b>
-                  ${Number(selectedItem.highDollar).toFixed(0)}.
-                  {String(selectedItem.highCent).padStart(2, "0")}
-                </b>
+              <b>
+                ${Number(selectedItem.highDollar).toFixed(0)}.
+                {String(selectedItem.highCent).padStart(2, "0")}
+              </b>
 
-                <b>{selectedItem.catName}</b>
+              <b>{selectedItem.catName}</b>
               </>
             ) : (
               <>
