@@ -1,11 +1,11 @@
 import mysql from 'mysql2/promise';
 
 const pool = mysql.createPool({
-      host: 	process.env.RDS_HOST,
-      user: 	process.env.RDS_USER,
-      password: process.env.RDS_PASSWORD,
-      database: process.env.RDS_DATABASE,
-  })
+  host: process.env.RDS_HOST,
+  user: process.env.RDS_USER,
+  password: process.env.RDS_PASSWORD,
+  database: process.env.RDS_DATABASE
+});
 
 export const handler = async (event) => {
   try {
@@ -13,28 +13,14 @@ export const handler = async (event) => {
       ? JSON.parse(event.body)
       : event.body;
 
-    const {
-      DCID,
-      name,
-      lowDollar,
-      lowCent,
-      highDollar,
-      highCent,
-      catName
-    } = body;
+    const { DCID, itemID } = body;
 
-    if (
-      !DCID ||
-      !name ||
-      lowDollar == null ||
-      lowCent == null ||
-      highDollar == null ||
-      highCent == null ||
-      !catName
-    ) {
+    if (DCID == null || itemID == null) {
       return {
         statusCode: 400,
-        body: JSON.stringify("Missing item information")
+        body: JSON.stringify({
+          message: "Missing DCID or itemID"
+        })
       };
     }
 
@@ -50,49 +36,57 @@ export const handler = async (event) => {
 
     const wishlistID = wishlists[0].wishlistID;
 
-    // Generate next item ID
-    let [row] = await pool.query(
-      'SELECT itemID FROM categoryItems ORDER BY itemID DESC LIMIT 1'
+    // Check that the selected item exists
+    const [items] = await pool.query(
+      'SELECT itemID FROM categoryItems WHERE itemID = ?',
+      [itemID]
     );
 
-    let currentId;
-
-    if (row.length === 0) {
-      currentId = 1;
-    } else {
-      currentId = parseInt(row[0].itemID) + 1;
+    if (items.length === 0) {
+      throw new Error("Item not found");
     }
 
-    // Insert item into categoryItems
-    await pool.query(
-      `INSERT INTO categoryItems
-       (itemID, name, lowDollar, lowCent, highDollar, highCent, catName)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [currentId, name, lowDollar, lowCent, highDollar, highCent, catName]
+    // Check whether the item is already in this wishlist
+    const [existingItems] = await pool.query(
+      `SELECT itemID
+       FROM wishlistItems
+       WHERE wishlistID = ? AND itemID = ?`,
+      [wishlistID, itemID]
     );
 
-    // Insert item into wishlistItems
+    if (existingItems.length > 0) {
+      return {
+        statusCode: 409,
+        body: JSON.stringify({
+          message: "Item is already in the wishlist"
+        })
+      };
+    }
+
+    // Add the existing item to the wishlist
     await pool.query(
       `INSERT INTO wishlistItems (wishlistID, itemID)
        VALUES (?, ?)`,
-      [wishlistID, currentId]
+      [wishlistID, itemID]
     );
 
     return {
       statusCode: 200,
       body: JSON.stringify({
         message: "Wishlist item added successfully",
-        itemID: currentId,
+        itemID: itemID,
         wishlistID: wishlistID
       })
     };
 
   } catch (error) {
-    console.error(error);
+    console.error("ADD WISHLIST ERROR:", error);
 
     return {
       statusCode: 400,
-      body: JSON.stringify(error.message)
+      body: JSON.stringify({
+        message: error.message
+      })
     };
   }
-}
+};
