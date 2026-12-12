@@ -30,7 +30,6 @@ export default function donationCenterDashboard() {
   
   useEffect(() => {
     checkSession()
-    let payload = { "DCID" : donationCenterID, "token" : localToken }
   }, [router])
 
   // calling show organization dashboard to recieve info
@@ -90,7 +89,7 @@ export default function donationCenterDashboard() {
         },
         body: JSON.stringify({
           ...newItem,
-          DCID: 21
+          DCID: donationCenterID
         })
       });
 
