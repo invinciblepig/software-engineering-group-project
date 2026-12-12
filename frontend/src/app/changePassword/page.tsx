@@ -16,28 +16,44 @@ export default function LoginPage() {
     const [newPassword, setNewPassword] = useState("");
 
     const changePassword = async () => {
+        try {
+            const session = await fetchAuthSession();
+            const accessToken = session.tokens?.accessToken?.toString();
 
-        const session = await fetchAuthSession();
-        const accessToken = session.tokens?.accessToken?.toString();
-        
-        if (!accessToken) {
-            throw new Error("No access token found. Please log in again.");
+            if (!accessToken) {
+                throw new Error("No access token found. Please log in again.");
+            }
+
+            const response = await fetch(
+                "https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/changePassword",
+        {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`
+        },
+        body: JSON.stringify({
+                    currentPassword,
+                    newPassword
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || `Request failed: ${response.status}`);
         }
 
-        let payload = { 
-            "currentPassword" : currentPassword,
-            "newPassword" : newPassword, }
+            alert("Password successfully changed!");
+            setCurrentPassword("");
+            setNewPassword("");
 
-        return fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/changePassword",
-        {
-            method: "POST",
-            headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${accessToken}`
-                },
-            body: JSON.stringify(payload)
-        }).then((response) => response)
-    }
+        } catch (error: any) {
+            console.error("CHANGE PASSWORD ERROR:", error);
+            alert(error.message || "Something went wrong.");
+        }
+    };
 
     return (
         <main>
