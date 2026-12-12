@@ -41,7 +41,7 @@ export default function donationCenterDashboard() {
       try {
         
         const response = await fetch(
-          "https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/showDonationCenterDashboard",
+          "https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/donationCenterDashboard",
           {
             method: "POST",
             headers: {
@@ -87,7 +87,7 @@ export default function donationCenterDashboard() {
       return;
     }
     try {
-      const response = await fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/addWishlistItem", {
+      const response = await fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/addWishlistItem", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
