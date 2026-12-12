@@ -86,6 +86,14 @@ export default function donationCenterDashboard() {
       alert("Prices cannot be negative, and cents must be between 0 and 99.");
       return;
     }
+    if (Number(newItem.lowDollar) + (.01 * Number(newItem.lowCent)) > Number(newItem.highDollar) + (.01 * Number(newItem.highCent))) {
+      alert("Low price must be lower than high price")
+      return;
+    }
+    if (newItem.name.trim() === "" || newItem.catName === "") {
+      alert("All fields must be filled out")
+      return;
+    }
     try {
       const response = await fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/addWishlistItem", {
         method: "POST",
