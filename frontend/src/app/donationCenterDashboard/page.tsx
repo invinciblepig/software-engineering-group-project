@@ -6,6 +6,7 @@ import React from 'react'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { fetchAuthSession } from "aws-amplify/auth";
+import { willConsumerServerCache } from "next/dist/server/app-render/work-unit-async-storage.external";
 
 export default function donationCenterDashboard() {
   const [redraw, setRedraw] = React.useState(0)
@@ -37,11 +38,11 @@ export default function donationCenterDashboard() {
   useEffect(() => {
     const getInventory = async (id: number) => {
       let payload = { "DCID" : id }
-      console.log(payload)
+
       try {
         
         const response = await fetch(
-          "https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/showDonationCenterDashboard",
+          "https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/showDonationCenterDashboard",
           {
             method: "POST",
             headers: {
@@ -82,27 +83,15 @@ export default function donationCenterDashboard() {
   }, [donationCenterID]);
 
   const addWishlistItem = async () => {
-    if (Number(newItem.lowCent) < 0 || Number(newItem.highCent) < 0 || Number(newItem.lowDollar) < 0 || Number(newItem.highDollar) < 0 || Number(newItem.highCent) > 99 || Number(newItem.lowCent) > 99) {
-      alert("Prices cannot be negative, and cents must be between 0 and 99.");
-      return;
-    }
-    if (Number(newItem.lowDollar) + (.01 * Number(newItem.lowCent)) > Number(newItem.highDollar) + (.01 * Number(newItem.highCent))) {
-      alert("Low price must be lower than high price")
-      return;
-    }
-    if (newItem.name.trim() === "" || newItem.catName === "") {
-      alert("All fields must be filled out")
-      return;
-    }
     try {
-      const response = await fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/addWishlistItem", {
+      const response = await fetch("https://q1e9cnouzd.execute-api.us-east-2.amazonaws.com/inital/addWishlistItem", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
           ...newItem,
-          DCID: donationCenterID
+          DCID: 21
         })
       });
 
@@ -184,6 +173,30 @@ const checkSession = async () => {
       }).then((response) => response)
   }
 
+  const removeWishlistItem = async (id: number, wli: string) => {
+    let val2 = await removeWLIResponse(id,wli)
+    let result = await val2.json()
+
+    if (id == undefined) {
+      // document.getElementById("response")!.textContent = "Donation center \"" + username + "\" does not exist"
+      document.getElementById("response")!.textContent = "Invalid Username"
+    } else {
+      document.getElementById("response")!.textContent = "Successfully removed wishlist item"
+    }
+
+    window.location.reload()
+  }
+
+  const removeWLIResponse = async (id:number, wli:string) => {
+    let payload = { "dcID" : id, "wishlistItem" : wli, "token" : localToken }
+
+    return fetch("https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/removewli",
+      {
+        method: "POST",
+        body: JSON.stringify(payload)
+      }).then((response) => response)
+  }
+  
   const checkTokenResponse = (token: String) => {
     let payload = { "token" : token }
 
@@ -340,6 +353,8 @@ const checkSession = async () => {
               <b style={{ width: "20%", textAlign: "center" }}>
                 {item.catName ?? "N/A"}
               </b>
+
+              <button id="removeWLI" onClick={() => removeWishlistItem(donationCenterID != null ? donationCenterID : -1, item.name)}>remove</button>
 
             </div>
           );
