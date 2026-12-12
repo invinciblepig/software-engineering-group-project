@@ -1,13 +1,11 @@
-
-import { config } from './config.mjs';
 import mysql from 'mysql2/promise';
 
 const pool = mysql.createPool({
-  host: config.host,
-  user: config.user,
-  password: config.password,
-  database: config.database
-});
+      host: 	process.env.RDS_HOST,
+      user: 	process.env.RDS_USER,
+      password: process.env.RDS_PASSWORD,
+      database: process.env.RDS_DATABASE,
+  })
 
 export const handler = async (event) => {
   try {

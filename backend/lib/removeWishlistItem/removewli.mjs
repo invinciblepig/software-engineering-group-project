@@ -1,15 +1,15 @@
-import mysql from 'mysql2'
+import mysql from 'mysql2/promise';
+
+const pool = mysql.createPool({
+      host: 	process.env.RDS_HOST,
+      user: 	process.env.RDS_USER,
+      password: process.env.RDS_PASSWORD,
+      database: process.env.RDS_DATABASE,
+  })
 
 export const handler = async (event) => {
   let result
   let code
-
-  var pool = mysql.createPool({
-    host: process.env.RDS_HOST,
-    user: process.env.RDS_USER,
-    password: process.env.RDS_PASSWORD,
-    database: process.env.RDS_DATABASE
-  })
 
   let CheckValidDCID = (id) => {
     return new Promise((resolve, reject) => {
