@@ -52,18 +52,11 @@ export default function donationCenterDashboard() {
         );
 
         const data = await response.json();
-        console.log("FULL API RESPONSE:", data);
-        console.log("Full API response:", data);
 
         const items = typeof data.body === "string"
           ? JSON.parse(data.body)
          : data.body ?? data;
-
-          console.log("Parsed response:", items);
-          console.log("Inventory:", items.inventory);
-          console.log("Wishlist:", items.wishlist);
-
-        console.log("PARSED ITEMS:", items);
+          
 
         setInventory(items.inventory ?? []);
         setWishlist(items.wishlist ?? []);
@@ -257,12 +250,10 @@ const checkSession = async () => {
           <div style={{
             display: "flex",
             justifyContent: "space-around"
-          }}>
+            }}>
             <p>Item</p>
-            <p>Low</p>
-            <p>High</p>
+            <p>Price</p>
             <p>Category</p>
-            <p>#</p>
           </div>
 
           {inventory.map((item, index) => (
@@ -273,16 +264,15 @@ const checkSession = async () => {
               backgroundColor: "#a09d9d",
               padding: "10px",
               marginBottom: "10px"
-            }}>
-            <b>{item.name}</b>
+              }}>
+              <b>{item.name}</b>
 
-            <b>${Number(item.lowDollar).toFixed(0)}.{String(item.lowCent).padStart(2, "0")}</b>
+              <b>
+                ${Number(item.priceDollar).toFixed(0)}.{String(item.priceCent).padStart(2, "0")}
+              </b>
 
-            <b>${Number(item.highDollar).toFixed(0)}.{String(item.highCent).padStart(2, "0")}</b>
+              <b>{item.catName}</b>
 
-            <b>{item.catName}</b>
-
-            <b>{item.itemID}</b>
             </div>
           ))}
 
