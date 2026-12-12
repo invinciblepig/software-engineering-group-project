@@ -20,7 +20,16 @@ export default function donationCenterDashboard() {
   const [localToken, setLocalToken] = useState("")
   const [availableItems, setAvailableItems] = useState<any[]>([]);
   const [selectedItemID, setSelectedItemID] = useState("");
-  
+  const [inventoryPage, setInventoryPage] = useState(0);
+
+  //Pagination Variables
+  const itemsPerPage = 5;
+  const startIndex = inventoryPage * itemsPerPage;
+  const displayedInventory = inventory.slice(
+    startIndex,
+    startIndex + itemsPerPage
+  );
+  const totalPages = Math.ceil(inventory.length / itemsPerPage);
   
   useEffect(() => {
     checkSession()
@@ -47,15 +56,9 @@ export default function donationCenterDashboard() {
 
         const data = await response.json();
 
-        console.log("FULL API RESPONSE:", JSON.stringify(data, null, 2));
-
         const items = typeof data.body === "string"
           ? JSON.parse(data.body)
           : data.body ?? data;
-
-        console.log("PARSED ITEMS:", JSON.stringify(items, null, 2));
-        console.log("ITEM KEYS:", Object.keys(items));
-        console.log("AVAILABLE ITEMS:", items.availableItems);
 
         setInventory(items.inventory ?? []);
         setWishlist(items.wishlist ?? []);
@@ -277,7 +280,7 @@ const checkSession = async () => {
             <p>Category</p>
           </div>
 
-          {inventory.map((item, index) => (
+          {displayedInventory.map((item, index) => (
             <div key={index} style={{
               display: "flex",
               justifyContent: "space-around",
@@ -296,6 +299,33 @@ const checkSession = async () => {
 
             </div>
           ))}
+          <div style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: "20px",
+              marginTop: "20px"
+            }}>
+
+            <button
+              onClick={() => setInventoryPage(inventoryPage - 1)}
+              disabled={inventoryPage === 0}
+            >
+            Previous
+            </button>
+
+            <b>
+              Page {inventoryPage + 1} of {Math.max(totalPages, 1)}
+            </b>
+
+          <button
+            onClick={() => setInventoryPage(inventoryPage + 1)}
+            disabled={inventoryPage >= totalPages - 1}
+          >
+          Next
+          </button>
+
+          </div>
 
         </div>
 
