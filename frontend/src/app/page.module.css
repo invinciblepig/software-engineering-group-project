@@ -25,7 +25,6 @@
 }
 
 .main {
-  border: 8px solid rgb(231, 255, 111);
   display: flex;
   margin: auto;
   flex: 1;

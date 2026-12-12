@@ -435,7 +435,7 @@ export default function organizationDashboard() {
                 <form>
                     <label><b>Category Name: </b></label><input name="catName" minLength="1" type="text" required /><button className="button" id="addCatButton" type="submit" formAction={addCategory} >Add Category</button>
                 </form>
-
+                            
                 {
                     cat.map(category =>
 
