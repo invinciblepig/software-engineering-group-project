@@ -37,11 +37,11 @@ export default function donationCenterDashboard() {
   useEffect(() => {
     const getInventory = async (id: number) => {
       let payload = { "DCID" : id }
-
+      console.log(payload)
       try {
         
         const response = await fetch(
-          "https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/donationCenterDashboard",
+          "https://eb06cgsyc4.execute-api.us-east-2.amazonaws.com/prod/donation/showDonationCenterDashboard",
           {
             method: "POST",
             headers: {

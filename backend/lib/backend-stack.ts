@@ -56,7 +56,7 @@ export class BackendStack extends cdk.Stack {
     const registerdcResource = donationResource.addResource('registerdc')
     const removeDCResource = donationResource.addResource('removedc')
     const listDCResource = donationResource.addResource('listdc')
-    const showDonationCenterDashboardResource = donationResource.addResource('donationCenterDashboard')
+    const showDonationCenterDashboardResource = donationResource.addResource('showDonationCenterDashboard')
     const addWishlistItemResource = donationResource.addResource('addWishlistItem')
 
     const addCategoryResource = donationResource.addResource('addcat')
@@ -404,10 +404,10 @@ export class BackendStack extends cdk.Stack {
 
     addInventoryItemResource.addMethod('POST', new apigw.LambdaIntegration(addInventoryItem_fn, integration_parameters), response_parameters)
 
-    // Add a POST method to the '/donation/donationCenterDashboard' resource
+    // Add a POST method to the '/donation/showDonationCenterDashboard' resource
     const showDonationCenterDashboard_fn = new lambdaNodejs.NodejsFunction(this, 'ShowDonationCenterDashboard', {
       runtime: lambda.Runtime.NODEJS_22_X,
-      handler: 'donationCenterDashboard.handler',
+      handler: 'showDonationCenterDashboard.handler',
       code: lambda.Code.fromAsset(path.join(__dirname, 'showDonationCenterDashboard')),
       vpc: vpc,                                                             // Reference the VPC defined above
       environment: {
