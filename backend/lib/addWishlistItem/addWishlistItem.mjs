@@ -13,16 +13,8 @@ export const handler = async (event) => {
       ? JSON.parse(event.body)
       : event.body;
 
-    const { DCID, itemID } = body;
-
-    if (DCID == null || itemID == null) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({
-          message: "Missing DCID or itemID"
-        })
-      };
-    }
+    const { itemID } = body;
+    DCID = 21
 
     // Find the donation center's wishlist
     const [wishlists] = await pool.query(
@@ -30,21 +22,7 @@ export const handler = async (event) => {
       [DCID]
     );
 
-    if (wishlists.length === 0) {
-      throw new Error("Wishlist not found");
-    }
-
     const wishlistID = wishlists[0].wishlistID;
-
-    // Check that the selected item exists
-    const [items] = await pool.query(
-      'SELECT itemID FROM categoryItems WHERE itemID = ?',
-      [itemID]
-    );
-
-    if (items.length === 0) {
-      throw new Error("Item not found");
-    }
 
     // Check whether the item is already in this wishlist
     const [existingItems] = await pool.query(
